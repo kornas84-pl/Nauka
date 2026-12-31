@@ -1,0 +1,432 @@
+<title>Tabliczka mnożenia</title>
+<meta name="claude:search" content="Gra do ćwiczenia tabliczki mnożenia, dodawania, odejmowania i dzielenia po polsku. Wpisujesz imię, wybierasz przedmiot, dział i poziom łatwy, średni lub trudny i rozwiązujesz 10, 20 lub 30 zadań, a na końcu dostajesz wynik w procentach i ocenę.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Nunito:wght@500;800&display=swap">
+<style>
+/* układ: jedna kolumna jak kartka z zeszytu w kratkę */
+:root{--bg:#eef4fb;--line:#d5e3f2;--card:#ffffff;--fg:#17253d;--accent:#2457d6;--on:#ffffff;--ok:#147a43;--bad:#c2352b}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#101827;--line:#1d2a42;--card:#18233a;--fg:#e8eefb;--accent:#7ea2ff;--on:#0c1530;--ok:#5fd394;--bad:#ff8d84;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#101827;--line:#1d2a42;--card:#18233a;--fg:#e8eefb;--accent:#7ea2ff;--on:#0c1530;--ok:#5fd394;--bad:#ff8d84;color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--bg) linear-gradient(var(--line) 1px,transparent 1px) 0 0/24px 24px;background-image:linear-gradient(var(--line) 1px,transparent 1px),linear-gradient(90deg,var(--line) 1px,transparent 1px);color:var(--fg);font:500 17px/1.5 Nunito,system-ui,sans-serif;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:24px}
+main{max-width:520px;margin:0 auto;background:var(--card);border:2px solid var(--line);border-radius:16px;padding:24px 20px}
+h1{font:800 2rem/1.2 "Baloo 2",system-ui,sans-serif;margin:0 0 16px;text-wrap:balance}
+label{display:block;font-weight:800;margin-bottom:6px}
+input{font:inherit;color:var(--fg);background:var(--bg);border:2px solid var(--line);border-radius:10px;padding:10px 12px;width:100%}
+button{font:800 1rem Nunito,system-ui,sans-serif;border:2px solid var(--accent);border-radius:10px;padding:10px 14px;background:transparent;color:var(--accent);cursor:pointer}
+button.main{background:var(--accent);color:var(--on)}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.levels{display:grid;gap:10px;margin-top:16px}
+.levels button{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+ol{list-style:none;padding:0;margin:16px 0}
+li{display:flex;align-items:center;gap:10px;padding:6px 0;font:600 1.35rem "Baloo 2",system-ui,sans-serif;font-variant-numeric:tabular-nums}
+li span.q{width:6.5em;flex:none}
+li input{width:5em;text-align:center}
+.mark{font-size:1rem;min-width:0}
+.ok{color:var(--ok)}.bad{color:var(--bad)}
+.row{display:flex;gap:10px;flex-wrap:wrap}
+#msg,#result{font-weight:800}
+#clock{position:sticky;top:env(safe-area-inset-top,0px);background:var(--card);padding:6px 0;font:800 1.4rem "Baloo 2",system-ui,sans-serif;font-variant-numeric:tabular-nums}
+#ready{text-align:center}
+#go{font-size:1.5rem;padding:14px 40px}
+.scale{width:100%;border-collapse:collapse;margin:16px 0;font-variant-numeric:tabular-nums}
+.scale caption{font-weight:800;margin-bottom:6px}
+.scale th,.scale td{border:1px solid var(--line);padding:4px 8px;text-align:center}
+.board{overflow-x:auto;margin:16px 0}
+.board table{width:100%;border-collapse:collapse;font-size:.85rem;font-variant-numeric:tabular-nums}
+.board caption{font-weight:800;font-size:1rem;margin-bottom:6px}
+.board th,.board td{border:1px solid var(--line);padding:4px 5px;text-align:center}
+.board tr.me{font-weight:800;color:var(--accent)}
+button:disabled{border-color:var(--line);color:var(--fg);opacity:.5;cursor:not-allowed}
+.menu{display:grid;gap:10px;margin-bottom:16px}
+h2{font:800 1.3rem "Baloo 2",system-ui,sans-serif;margin:0 0 12px}
+fieldset{border:0;padding:0;margin:0 0 16px}
+legend{font-weight:800;padding:0;margin-bottom:6px}
+.counts{display:flex;gap:8px;flex-wrap:wrap}
+.counts label{display:flex;align-items:center;gap:6px;border:2px solid var(--line);border-radius:10px;padding:8px 14px;margin:0}
+.counts input{width:auto;accent-color:var(--accent)}
+#result strong{display:block;font:800 1.6rem "Baloo 2",system-ui,sans-serif}
+ol.clocks{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:16px}
+ol.clocks li{flex-direction:column;gap:6px}
+ol.clocks svg{width:140px;height:140px}
+.time{display:flex;align-items:center;gap:6px}
+ol.clocks input{width:3.2em;padding-inline:4px}
+</style>
+<main>
+  <h1 id="title">Moje zadania</h1>
+
+  <section id="home">
+    <label for="name">Wpisz swoje imię</label>
+    <input id="name" maxlength="30" autocomplete="off">
+    <p id="msg" class="bad" role="alert"></p>
+    <h2>Przedmioty</h2>
+    <div class="menu">
+      <button type="button" disabled>Język Polski (wkrótce)</button>
+      <button type="button" id="math">Matematyka</button>
+      <button type="button" disabled>Język Angielski (wkrótce)</button>
+    </div>
+  </section>
+
+  <section id="ops" hidden>
+    <h2>Matematyka</h2>
+    <div class="menu">
+      <button type="button" id="add">Dodawanie</button>
+      <button type="button" id="sub">Odejmowanie</button>
+      <button type="button" id="mult">Tabliczka mnożenia</button>
+      <button type="button" id="div">Dzielenie</button>
+      <button type="button" id="openZegar">Zegar</button>
+    </div>
+    <button type="button" id="toHome">← Przedmioty</button>
+  </section>
+
+  <section id="zegar" hidden>
+    <h2>Zegar</h2>
+    <div class="menu">
+      <button type="button" id="clockEasy">Łatwy</button>
+    </div>
+    <button type="button" id="zegarBack">← Matematyka</button>
+  </section>
+
+  <form id="start" novalidate hidden>
+    <fieldset>
+      <legend>Ile zadań chcesz rozwiązać?</legend>
+      <div class="counts">
+        <label><input type="radio" name="count" value="10" checked> 10</label>
+        <label><input type="radio" name="count" value="20"> 20</label>
+        <label><input type="radio" name="count" value="30"> 30</label>
+      </div>
+    </fieldset>
+    <div>Wybierz poziom trudności:</div>
+    <div class="levels">
+      <button type="submit" value="3"><span>Łatwy</span><span id="d0">×3, do wartości 30</span></button>
+      <button type="submit" value="6"><span>Średni</span><span id="d1">×6, do wartości 60</span></button>
+      <button type="submit" value="10"><span>Trudny</span><span id="d2">×10, do wartości 100</span></button>
+      <button type="submit" value="100"><span>Kompletny</span><span id="d3">wszystkie poziomy, ×10, do wartości 100</span></button>
+    </div>
+    <p><button type="button" id="toOps">← Matematyka</button></p>
+  </form>
+
+  <section id="ready" hidden>
+    <h2>Naciśnij START, aby zacząć</h2>
+    <p><button type="button" id="go" class="main">START</button></p>
+    <table class="scale"><caption>Przedział ocen</caption><tr><th scope="col">Ocena</th><th scope="col">Poprawne odpowiedzi</th></tr><tr><td>6</td><td>100%</td></tr><tr><td>5</td><td>powyżej 89% do 99%</td></tr><tr><td>4</td><td>powyżej 79% do 89%</td></tr><tr><td>3</td><td>powyżej 69% do 79%</td></tr><tr><td>2</td><td>powyżej 59% do 69%</td></tr><tr><td>1</td><td>59% i mniej</td></tr></table>
+    <button type="button" id="cancel">Zmień poziom</button>
+    <div class="board" id="boardReady"></div>
+  </section>
+
+  <section id="game" hidden>
+    <div id="hello"></div>
+    <div id="clock" role="timer"></div>
+    <form id="tasks" novalidate>
+      <ol id="list"></ol>
+      <p id="result" role="status"></p>
+      <div class="board" id="boardGame"></div>
+      <div id="after" hidden><table class="scale"><caption>Przedział ocen</caption><tr><th scope="col">Ocena</th><th scope="col">Poprawne odpowiedzi</th></tr><tr><td>6</td><td>100%</td></tr><tr><td>5</td><td>powyżej 89% do 99%</td></tr><tr><td>4</td><td>powyżej 79% do 89%</td></tr><tr><td>3</td><td>powyżej 69% do 79%</td></tr><tr><td>2</td><td>powyżej 59% do 69%</td></tr><tr><td>1</td><td>59% i mniej</td></tr></table></div>
+      <div class="row">
+        <button type="submit" class="main" id="check">Sprawdź</button>
+        <button type="button" id="again">Nowe zadania</button>
+        <button type="button" id="back">Zmień poziom</button>
+      </div>
+    </form>
+  </section>
+</main>
+<script>
+const $ = id => document.getElementById(id);
+let max = 3, count = 10, tasks = [], player = "", op = "mult";
+
+function shuffle(arr){
+  for (let i = arr.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [arr[i], arr[j]] = [arr[j], arr[i]];
+  }
+  return arr;
+}
+
+// po równo z trzech poziomów (mnożniki 1–3, 4–6, 7–10), bez powtórek i zamian
+function drawComplete(){
+  const pools = [[1,3],[4,6],[7,10]].map(([from, to]) => {
+    const pool = [];
+    for (let a = 1; a <= 10; a++)
+      for (let b = from; b <= to; b++) pool.push([a, b]);
+    return shuffle(pool);
+  });
+  const picked = [], seen = new Set();
+  for (let turn = 0; picked.length < count; turn++) {
+    const pool = pools[turn % 3];
+    while (pool.length) {
+      const [a, b] = pool.pop();
+      const key = Math.min(a, b) + "x" + Math.max(a, b);
+      if (!seen.has(key)) { seen.add(key); picked.push([a, b]); break; }
+    }
+  }
+  return shuffle(picked);
+}
+
+// liczba od 1 do 10 razy mnożnik od 1 do limit (3, 6 lub 10)
+// dodawanie: łatwy do 20, średni do 40, trudny do 100, kompletny po równo z trzech zakresów
+function drawAdd(limit){
+  const ranges = {3:[[2,20]], 6:[[2,40]], 10:[[2,100]], 100:[[2,20],[21,40],[41,100]]}[limit];
+  const pools = ranges.map(([from, to]) => {
+    const pool = [];
+    for (let a = 1; a < 100; a++)
+      for (let b = a; a + b <= to; b++)
+        if (a + b >= from) pool.push([a, b]);
+    return shuffle(pool);
+  });
+  const picked = [];
+  for (let turn = 0; picked.length < count; turn++) picked.push(pools[turn % pools.length].pop());
+  return shuffle(picked).map(([a, b]) => Math.random() < 0.5 ? [a, b] : [b, a]);
+}
+
+// odejmowanie: liczby do 10, 20 lub 100, wynik nigdy nie jest ujemny (b ≤ a)
+function drawSub(limit){
+  const ranges = {3:[[1,10]], 6:[[1,20]], 10:[[1,100]], 100:[[1,10],[11,20],[21,100]]}[limit];
+  const pools = ranges.map(([from, to]) => {
+    const pool = [];
+    for (let a = from; a <= to; a++)
+      for (let b = 1; b <= a; b++) pool.push([a, b]);
+    return shuffle(pool);
+  });
+  const picked = [];
+  for (let turn = 0; picked.length < count; turn++) picked.push(pools[turn % pools.length].pop());
+  return shuffle(picked);
+}
+
+// dzielenie: dzielnik od 1 do limit (3, 6 lub 10), wynik od 1 do 10, zawsze bez reszty
+function drawDiv(limit){
+  const ranges = {3:[[1,3]], 6:[[1,6]], 10:[[1,10]], 100:[[1,3],[4,6],[7,10]]}[limit];
+  const pools = ranges.map(([from, to]) => {
+    const pool = [];
+    for (let b = from; b <= to; b++)
+      for (let q = 1; q <= 10; q++) pool.push([q * b, b]);
+    return shuffle(pool);
+  });
+  const picked = [];
+  for (let turn = 0; picked.length < count; turn++) picked.push(pools[turn % pools.length].pop());
+  return shuffle(picked);
+}
+
+// zegar: pełne godziny od 12 do 6 (bez powtórek), każda z losową porą dnia
+function drawClock(){
+  return shuffle([12, 1, 2, 3, 4, 5, 6]).slice(0, count).map(h => [h, Math.random() < 0.5]);
+}
+// po południu: 12–18, w nocy: 0–6
+const clockHour = (h, night) => h % 12 + (night ? 0 : 12);
+const dayPart = (h, night) => h === 12 ? (night ? "Północ" : "Południe") : night ? "W nocy" : "Po południu";
+function clockFace(h){
+  const numbers = Array.from({length: 12}, (_, i) => {
+    const angle = (i + 1) * Math.PI / 6;
+    return `<text x="${(60 + 44 * Math.sin(angle)).toFixed(1)}" y="${(60 - 44 * Math.cos(angle)).toFixed(1)}">${i + 1}</text>`;
+  }).join("");
+  return `<svg viewBox="0 0 120 120" role="img" aria-label="Zegar">
+    <circle cx="60" cy="60" r="56" fill="#fff" stroke="#111" stroke-width="2"/>
+    <g fill="#111" font-family="Nunito,Arial,sans-serif" font-size="11" font-weight="800" text-anchor="middle" dominant-baseline="central">${numbers}</g>
+    <line x1="60" y1="60" x2="60" y2="27" stroke="#111" stroke-width="2" stroke-linecap="round"/>
+    <line x1="60" y1="60" x2="60" y2="36" stroke="#111" stroke-width="4.5" stroke-linecap="round" transform="rotate(${h * 30} 60 60)"/>
+    <circle cx="60" cy="60" r="4" fill="#111"/>
+  </svg>`;
+}
+// dobrze: godzina zgodna z porą dnia i minuty 00 (lub 0)
+function isTime(hour, minutes, h, night){
+  const good = Number(hour) === clockHour(h, night) || (h === 12 && night && Number(hour) === 24);
+  return /^\d{1,2}$/.test(hour) && good && /^0{1,2}$/.test(minutes);
+}
+
+const sign = () => ({add:"+", sub:"−", mult:"×", div:":"})[op];
+const solve = (a, b) => ({add:a + b, sub:a - b, mult:a * b, div:a / b})[op];
+
+function draw(limit){
+  if (limit === 100) return drawComplete();
+  const fresh = [], swapped = [], seen = new Set();
+  for (const [a, b] of shuffle(Array.from({length: 10 * limit}, (_, i) =>
+      [Math.floor(i / limit) + 1, i % limit + 1]))) {
+    const key = Math.min(a, b) + "x" + Math.max(a, b);
+    (seen.has(key) ? swapped : fresh).push([a, b]);
+    seen.add(key);
+  }
+  // zamienione czynniki (np. 2 × 1 po 1 × 2) tylko wtedy, gdy brakuje innych działań
+  return shuffle(fresh.concat(swapped).slice(0, count));
+}
+
+// progi ocen: 100% = 6, a "powyżej" znaczy więcej niż dany próg
+function grade(good, total){
+  const p = good * 100 / total;
+  if (good === total) return "6";
+  if (p > 89) return "5";
+  if (p > 79) return "4";
+  if (p > 69) return "3";
+  if (p > 59) return "2";
+  return "1";
+}
+
+function newRound(){
+  tasks = {add:drawAdd, sub:drawSub, mult:draw, div:drawDiv, clock:drawClock}[op](max);
+  const level = {3:"Łatwy",6:"Średni",10:"Trudny",100:"Kompletny"}[max];
+  $("hello").textContent = `Powodzenia, ${player}! Poziom: ${level}.`;
+  $("list").className = op === "clock" ? "clocks" : "";
+  $("list").innerHTML = tasks.map(([a,b],i) =>
+    op === "clock"
+      ? `<li><span>${dayPart(a, b)}</span>${clockFace(a)}<div class="time"><input id="a${i}" inputmode="numeric" maxlength="2" autocomplete="off" aria-label="Godzina, zegar ${i + 1}, ${dayPart(a, b)}"><span>:</span><input id="n${i}" inputmode="numeric" maxlength="2" autocomplete="off" aria-label="Minuty, zegar ${i + 1}"></div><span class="mark" id="m${i}"></span></li>`
+      : `<li><span class="q">${a} ${sign()} ${b} =</span><input id="a${i}" inputmode="numeric" autocomplete="off" aria-label="${a} ${{add:"plus", sub:"minus", mult:"razy", div:"podzielić przez"}[op]} ${b}"><span class="mark" id="m${i}"></span></li>`).join("");
+  $("result").textContent = "";
+  $("check").disabled = false;
+  $("boardGame").replaceChildren();
+  $("after").hidden = true;
+  $("a0").focus();
+}
+
+const TITLES = {home:"Moje zadania", ops:"Moje zadania", zegar:"Moje zadania", start:"", ready:"", game:""};
+const OPS = {
+  mult:{title:"Tabliczka mnożenia", levels:["×3, do wartości 30","×6, do wartości 60","×10, do wartości 100","wszystkie poziomy, ×10, do wartości 100"]},
+  add:{title:"Dodawanie", levels:["wynik do 20","wynik do 40","wynik do 100","wszystkie poziomy, wynik do 100"]},
+  sub:{title:"Odejmowanie", levels:["liczby do 10","liczby do 20","liczby do 100","wszystkie poziomy, liczby do 100"]},
+  clock:{title:"Zegar", levels:[]},
+  div:{title:"Dzielenie", levels:["przez 1–3, liczby do 30","przez 1–6, liczby do 60","przez 1–10, liczby do 100","wszystkie poziomy, liczby do 100"]}
+};
+function choose(name){
+  op = name;
+  OPS[op].levels.forEach((text, i) => $("d" + i).textContent = text);
+  show("start");
+}
+function show(id){
+  for (const k in TITLES) $(k).hidden = k !== id;
+  $("title").textContent = TITLES[id] || OPS[op].title;
+}
+
+function openMath(){
+  player = $("name").value.trim();
+  if (!player) {
+    $("msg").textContent = "Najpierw wpisz imię.";
+    $("name").focus();
+    return;
+  }
+  $("msg").textContent = "";
+  show("ops");
+}
+
+$("math").onclick = openMath;
+$("name").addEventListener("keydown", e => { if (e.key === "Enter") openMath(); });
+$("mult").onclick = () => choose("mult");
+$("add").onclick = () => choose("add");
+$("sub").onclick = () => choose("sub");
+$("div").onclick = () => choose("div");
+$("openZegar").onclick = () => show("zegar");
+$("clockEasy").onclick = () => {
+  op = "clock"; max = 3; count = 5;
+  show("ready");
+  showBoard("boardReady");
+  $("go").focus();
+};
+$("zegarBack").onclick = () => show("ops");
+$("toHome").onclick = () => show("home");
+$("toOps").onclick = () => show("ops");
+
+$("start").addEventListener("submit", e => {
+  e.preventDefault();
+  if (!e.submitter) return;
+  max = Number(e.submitter.value);
+  count = Number(document.querySelector('input[name="count"]:checked').value);
+  show("ready");
+  showBoard("boardReady");
+  $("go").focus();
+});
+
+let startTime = 0, ticking = null;
+
+// tablice wyników: osobna dla działu, poziomu i liczby zadań; zapis w tej przeglądarce
+const STORE = "tablice-wynikow";
+let boards = {};
+try { boards = JSON.parse(localStorage.getItem(STORE)) || {}; } catch (e) {}
+const boardKey = () => `${op}-${max}-${count}`;
+const LEVELS = {3:"Łatwy", 6:"Średni", 10:"Trudny", 100:"Kompletny"};
+
+function saveResult(entry){
+  const list = (boards[boardKey()] || []).concat(entry);
+  // najpierw lepszy wynik, przy remisie krótszy czas
+  list.sort((x, y) => y.percent - x.percent || x.ms - y.ms);
+  boards[boardKey()] = list.slice(0, 10);
+  try { localStorage.setItem(STORE, JSON.stringify(boards)); } catch (e) {}
+}
+
+function showBoard(id, mine){
+  const table = document.createElement("table");
+  table.createCaption().textContent = `Tablica wyników: ${OPS[op].title}, ${LEVELS[max]}, ${count} zadań`;
+  const row = (cells, tag) => {
+    const tr = table.insertRow();
+    cells.forEach(text => {
+      const cell = document.createElement(tag);
+      cell.textContent = text;
+      tr.append(cell);
+    });
+    return tr;
+  };
+  row(["Miejsce", "Imię", "Ocena", "Wynik %", "Czas", "Ilość błędów"], "th");
+  const list = boards[boardKey()] || [];
+  list.forEach((r, i) => {
+    const tr = row([i + 1, r.name, r.grade, r.percent.toLocaleString("pl-PL"), format(r.ms), r.errors], "td");
+    if (r === mine) tr.className = "me";
+  });
+  if (!list.length) {
+    const cell = table.insertRow().insertCell();
+    cell.colSpan = 6;
+    cell.textContent = "Brak wyników. Zapisz pierwszy!";
+  }
+  $(id).replaceChildren(table);
+}
+function format(ms){
+  const sec = Math.floor(ms / 1000);
+  return `${Math.floor(sec / 60)} min ${String(sec % 60).padStart(2, "0")} s`;
+}
+function tick(){ $("clock").textContent = `Czas: ${format(Date.now() - startTime)}`; }
+function stopClock(){ clearInterval(ticking); }
+
+$("go").onclick = () => {
+  show("game");
+  newRound();
+  stopClock();
+  startTime = Date.now();
+  tick();
+  ticking = setInterval(tick, 250);
+};
+const levelScreen = () => show(op === "clock" ? "zegar" : "start");
+$("cancel").onclick = levelScreen;
+
+$("tasks").addEventListener("submit", e => {
+  e.preventDefault();
+  const fields = tasks.flatMap((t,i) => op === "clock" ? ["a" + i, "n" + i] : ["a" + i]);
+  const empty = fields.find(id => $(id).value.trim() === "");
+  if (empty) {
+    $("result").textContent = `${player}, rozwiąż najpierw wszystkie zadania.`;
+    $(empty).focus();
+    return;
+  }
+  if ($("check").disabled) return;
+  stopClock();
+  const ms = Date.now() - startTime;
+  const time = format(ms);
+  $("clock").textContent = `Czas: ${time}`;
+  let good = 0;
+  tasks.forEach(([a,b],i) => {
+    const input = $("a" + i), m = $("m" + i);
+    const ok = op === "clock" ? isTime(input.value.trim(), $("n" + i).value.trim(), a, b) : Number(input.value.trim()) === solve(a, b);
+    if (ok) good++;
+    input.readOnly = true;
+    if (op === "clock") $("n" + i).readOnly = true;
+    m.textContent = ok ? "✓ dobrze" : `✗ wynik: ${op === "clock" ? String(clockHour(a, b)).padStart(2, "0") + ":00" + (a === 12 && b ? " lub 24:00" : "") : solve(a, b)}`;
+    m.className = "mark " + (ok ? "ok" : "bad");
+  });
+  const percent = (Math.round(good * 1000 / tasks.length) / 10).toLocaleString("pl-PL");
+  const head = good === tasks.length ? `Gratulacje, ${player}!` : `${player}, Twój wynik:`;
+  $("result").innerHTML = "<strong></strong><span></span>";
+  $("result").firstChild.textContent = `Ocena: ${grade(good, tasks.length)}`;
+  $("result").lastChild.textContent = `${head} Poprawne: ${good} z ${tasks.length} (${percent}%). Czas rozwiązywania: ${time}.`;
+  const entry = {name:player, grade:grade(good, tasks.length), percent:Math.round(good * 1000 / tasks.length) / 10, ms, errors:tasks.length - good};
+  saveResult(entry);
+  showBoard("boardGame", entry);
+  $("check").disabled = true;
+  $("after").hidden = false;
+});
+
+$("again").onclick = () => { stopClock(); show("ready"); showBoard("boardReady"); $("go").focus(); };
+$("back").onclick = () => { stopClock(); levelScreen(); };
+</script>
