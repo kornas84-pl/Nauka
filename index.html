@@ -60,6 +60,12 @@ ol.coins input{width:5em;padding-inline:4px}
 .sum label{margin:0}
 ol.cards li{flex-wrap:wrap;justify-content:center;gap:16px;padding:14px 0;border-bottom:2px solid var(--line)}
 ol.cards img{width:45%;max-width:150px;height:auto}
+ol.words li{flex-wrap:wrap;justify-content:space-between;padding:10px 0;border-bottom:2px solid var(--line)}
+.word small{display:block;font:500 .85rem Nunito,system-ui,sans-serif}
+.gap{color:var(--accent);font-weight:800}
+ol.words .choices{display:flex;flex-wrap:wrap;justify-content:flex-end;width:auto;max-width:none;gap:6px 14px;margin-left:auto}
+.group{display:flex;align-items:center;gap:6px}
+ol.words .choices button{min-width:3.5em;font-size:1.15rem}
 .choices{display:grid;gap:8px;width:45%;max-width:180px}
 .choices button[aria-pressed="true"]{background:var(--accent);color:var(--on);opacity:1}
 </style>
@@ -72,7 +78,7 @@ ol.cards img{width:45%;max-width:150px;height:auto}
     <p id="msg" class="bad" role="alert"></p>
     <h2>Przedmioty</h2>
     <div class="menu">
-      <button type="button" disabled>Język Polski (wkrótce)</button>
+      <button type="button" id="polish">Język Polski</button>
       <button type="button" id="math">Matematyka</button>
       <button type="button" id="english">Język Angielski</button>
     </div>
@@ -145,6 +151,33 @@ ol.cards img{width:45%;max-width:150px;height:auto}
     </div>
     <p id="colorMsg" role="status"></p>
     <button type="button" id="colorsBack">← Język Angielski</button>
+  </section>
+
+  <section id="pol" hidden>
+    <h2>Język Polski</h2>
+    <div class="menu">
+      <button type="button" id="openSpelling">Ortografia</button>
+    </div>
+    <button type="button" id="polBack">← Przedmioty</button>
+  </section>
+
+  <section id="spelling" hidden>
+    <h2>Ortografia</h2>
+    <fieldset>
+      <legend>Ile zadań chcesz rozwiązać?</legend>
+      <div class="counts">
+        <label><input type="radio" name="spellCount" value="10" checked> 10</label>
+        <label><input type="radio" name="spellCount" value="20"> 20</label>
+        <label><input type="radio" name="spellCount" value="30"> 30</label>
+      </div>
+    </fieldset>
+    <div class="menu" id="spellingLevels">
+      <button type="button">Łatwy</button>
+      <button type="button">Średni</button>
+      <button type="button">Trudny</button>
+    </div>
+    <p id="spellingMsg" role="status"></p>
+    <button type="button" id="spellingBack">← Język Polski</button>
   </section>
 
   <form id="start" novalidate hidden>
@@ -368,16 +401,84 @@ $("list").addEventListener("click", e => {
   const button = e.target.closest(".choices .answer");
   if (!button) return;
   for (const other of button.parentNode.querySelectorAll(".answer")) other.setAttribute("aria-pressed", other === button);
-  $(button.parentNode.dataset.for).value = button.textContent;
+  const box = button.closest(".choices"), field = $(box.dataset.for);
+  const gaps = button.closest("li").querySelectorAll(".gap");
+  if (!gaps.length) { field.value = button.textContent; return; }
+  const groups = [...box.children];
+  gaps[groups.indexOf(button.parentNode)].textContent = button.textContent;
+  // odpowiedź liczy się dopiero, gdy wszystkie luki są uzupełnione
+  const chosen = groups.map(group => group.querySelector('[aria-pressed="true"]'));
+  field.value = chosen.every(Boolean) ? chosen.map(x => x.textContent).join("|") : "";
 });
 
+// ortografia, poziom łatwy: litera w nawiasie jest do uzupełnienia
+const WORDS = ("[ch]ata [ch]leb chm[u]ra [ch]ory [ch]oinka ch[u]stka [u]cho mu[ch]y " +
+  "[h]ak [h]erbata [h]amak [h]okej [h]ałas [h]uta bo[h]ater wa[h]adło " +
+  "kr[ó]l st[ó]ł s[ó]l b[ó]br w[ó]z n[ó]ż mi[ó]d l[ó]d ogr[ó]d " +
+  "k[u]ra k[u]la K[u]ba l[u]pa z[u]pa b[u]t d[u]ży sm[u]tny g[u]ma " +
+  "[rz]eka d[rz]ewo g[rz]yb o[rz]ech b[rz]eg mo[rz]e rowe[rz]ysta bu[rz]a " +
+  "[ż]aba [ż]yrafa ż[ó]łw ró[ż]a no[ż]yczki pla[ż]a le[ż]ak kału[ż]a " +
+  "[ch]łopak [ch]usteczka [ch]omik da[ch] gro[ch] me[ch] stra[ch] śmie[ch] uśmie[ch] " +
+  "e[ch]o su[ch]e ci[ch]y [ch]udy [ch]ętny ku[ch]nia pu[ch] [h]arcerz [h]ełm " +
+  "[h]ymn [h]ulajnoga [h]otel [h]asło [h]istoria [h]oryzont [h]armonia [h]iacynt [h]ejnał " +
+  "[h]amulec [h]aczyk [h]iena [h]umor [h]elikopter dom[ó]w kot[ó]w ps[ó]w las[ó]w " +
+  "p[ó]l g[ó]ra sk[ó]ra pi[ó]ro s[ó]jka wr[ó]bel kr[ó]lik c[ó]rka ł[ó]dka " +
+  "podw[ó]rko og[ó]rek mr[ó]wka wiewi[ó]rka kr[u]k kakt[u]s k[u]bek k[u]charka k[u]rczak " +
+  "k[u]zyn ok[u]lary ogr[ó]dki pod[u]szka p[u]dełko p[u]szka r[u]ra rys[u]nek sł[u]p " +
+  "sz[u]flada t[u]nel [u]lica b[rz]oza k[rz]esło k[rz]ak ku[rz] leka[rz] mala[rz] " +
+  "ma[rz]ec pieka[rz] pisa[rz] po[rz]ądek [rz]epa [rz]odkiewka sk[rz]ynia sk[rz]ydło twa[rz] " +
+  "wa[rz]ywa zwie[rz]ę baga[ż] ba[ż]ant gara[ż] je[ż] kole[ż]anka krą[ż]ek ły[ż]eczka " +
+  "ły[ż]ka mą[ż] nó[ż]ka oran[ż]ada pienią[ż]ek po[ż]ar stra[ż]ak wstą[ż]ka wą[ż] " +
+  "[ż]uk").split(" ");
+const PAIRS = [["ch","h"], ["ó","u"], ["rz","ż"]];
+// podpowiedź tam, gdzie obie litery dają prawdziwe słowo (morze/może, lód/lud)
+const HINTS = {"mo[rz]e":"pływają po nim statki", "l[ó]d":"zamarznięta woda"};
+// poziom średni: do uzupełnienia są wszystkie miejsca z ch, h, ó, u, ż, rz
+const WORDS_MEDIUM = (
+  "chrzest chrzan chropowaty chciwość chuligan chichot chrząszcz chłodziarka pochwała " +
+  "zachwyt schronisko wachlarz szlachetny uchyłek wychowawca rozchód zuchwały puchar " +
+  "kuchcik dachówka bochenek dmuchawiec wierzchołek podbródek uruchomić haftować hala " +
+  "halny hangar harówka hebanowy herbaciarnia herbatnik hibernacja higiena hipopotam " +
+  "hodowla hojny holownik honorowy huczek hurtownia huśtawka hydranci hydrologia " +
+  "wahanie wehikuł alkohol czyhający druhy jaskółka kłódka krówka łóżeczko " +
+  "mróz ogródek ołówek pokój powrót próba różdżka różyczka skórka " +
+  "spółka szóstka trójkąt włóczka współczucie wtórny zagłówki zbiórka źródło " +
+  "żłóbek żółtko biuro budzik cukiernia długopis drużyna dyżur figurka " +
+  "gatunek grudzień kierunek kukurydza kultura mundurek nauka obuwie opiekun " +
+  "podarunek południe przygoda ratunek szacunek brzegowy chrząstka dojrzały korzeń " +
+  "korzystać krzew murarz narzędzie obrzęd odkurzacz orzeźwienie porzeczka przyrząd " +
+  "rzemieślnik rzeźba skrzypce spożywczy stolarz szczerze trzmiel urzędnik wierzba " +
+  "wrzosowisko zderzak zwierzęcy bandaż dróżnik dyżurny garażowy krzyżówka leżanka " +
+  "mażoretka młodzież należność obciążenie odważny opóźnienie pożyczka przejażdżka różnica " +
+  "służba ścieżka użytek ważka wieża wyżłobienie zniżka żaglowiec").split(" ").map(word => word.replace(/ch|rz|ż|ó|u|h/g, "[$&]"));
+// zadanie: [poprawne litery "ch|rz", pary liter do każdej luki, [fragmenty słowa, podpowiedź]]
+function drawSpell(limit){
+  const words = limit === 3 ? WORDS : WORDS_MEDIUM;
+  return shuffle(words.slice()).slice(0, count).map(word => {
+    const parts = word.split(/\[(.+?)\]/);
+    const texts = parts.filter((_, i) => i % 2 === 0), letters = parts.filter((_, i) => i % 2 === 1);
+    return [letters.join("|"), letters.map(letter => PAIRS.find(pair => pair.includes(letter))), [texts, HINTS[word] || ""]];
+  });
+}
+const MARKS = ["①","②","③","④"];
+function spellItem(i, pairs, [texts, hint]){
+  const many = pairs.length > 1;
+  const word = texts.map((text, k) => text + (k < pairs.length ? `<span class="gap" data-empty="${many ? MARKS[k] : "_"}">${many ? MARKS[k] : "_"}</span>` : "")).join("");
+  const groups = pairs.map((pair, k) => `<div class="group" role="group" aria-label="Litera ${k + 1}">${many ? `<span>${MARKS[k]}</span>` : ""}${pair.map(n => `<button type="button" class="answer" aria-pressed="false">${n}</button>`).join("")}</div>`).join("");
+  return `<li><span class="word">${word}${hint ? `<small>(${hint})</small>` : ""}</span><div class="choices" data-for="a${i}">${groups}</div><input type="hidden" id="a${i}"><span class="mark" id="m${i}"></span></li>`;
+}
+const fillWord = (texts, letters) => texts.map((text, k) => text + (letters.split("|")[k] || "")).join("");
+const hasChoices = () => op === "colors" || op === "spell";
+
 function newRound(){
-  tasks = {add:drawAdd, sub:drawSub, mult:draw, div:drawDiv, clock:drawClock, money:drawMoney, colors:drawColors}[op](max);
+  tasks = {add:drawAdd, sub:drawSub, mult:draw, div:drawDiv, clock:drawClock, money:drawMoney, colors:drawColors, spell:drawSpell}[op](max);
   const level = {3:"Łatwy",6:"Średni",10:"Trudny",100:"Kompletny"}[max];
   $("hello").textContent = `Powodzenia, ${player}! Poziom: ${level}.`;
-  $("list").className = op === "clock" ? "clocks" : op === "money" ? "coins" : op === "colors" ? "cards" : "";
+  $("list").className = op === "clock" ? "clocks" : op === "money" ? "coins" : op === "colors" ? "cards" : op === "spell" ? "words" : "";
   $("list").innerHTML = tasks.map(([a,b,min],i) =>
-    op === "colors"
+    op === "spell"
+      ? spellItem(i, b, min)
+      : op === "colors"
       ? `<li><img src="${CARDS[a]}" alt="Karta z kolorem, zadanie ${i + 1}"><div class="choices" role="group" aria-label="Jaki to kolor? Zadanie ${i + 1}" data-for="a${i}">${b.map(n => `<button type="button" class="answer" aria-pressed="false">${n}</button>`).join("")}</div><input type="hidden" id="a${i}"><span class="mark" id="m${i}"></span></li>`
       : op === "money"
       ? `<li><span>Policz ile to pieniędzy:</span><div class="purse">${b.map(coinImg).join("")}</div><div class="sum"><label for="a${i}">Suma:</label><input id="a${i}" inputmode="decimal" autocomplete="off"><span>zł</span></div><span class="mark" id="m${i}"></span></li>`
@@ -391,7 +492,7 @@ function newRound(){
   $("a0").focus();
 }
 
-const TITLES = {home:"Moje zadania", ops:"Moje zadania", zegar:"Moje zadania", money:"Moje zadania", eng:"Moje zadania", colors:"Moje zadania", start:"", ready:"", game:""};
+const TITLES = {home:"Moje zadania", ops:"Moje zadania", zegar:"Moje zadania", money:"Moje zadania", eng:"Moje zadania", colors:"Moje zadania", pol:"Moje zadania", spelling:"Moje zadania", start:"", ready:"", game:""};
 const OPS = {
   mult:{title:"Tabliczka mnożenia", levels:["×3, do wartości 30","×6, do wartości 60","×10, do wartości 100","wszystkie poziomy, ×10, do wartości 100"]},
   add:{title:"Dodawanie", levels:["wynik do 20","wynik do 40","wynik do 100","wszystkie poziomy, wynik do 100"]},
@@ -399,6 +500,7 @@ const OPS = {
   clock:{title:"Zegar", levels:[]},
   money:{title:"Pieniądze", levels:[]},
   colors:{title:"Kolory - Colors", levels:[]},
+  spell:{title:"Ortografia", levels:[]},
   div:{title:"Dzielenie", levels:["przez 1–3, liczby do 30","przez 1–6, liczby do 60","przez 1–10, liczby do 100","wszystkie poziomy, liczby do 100"]}
 };
 function choose(name){
@@ -425,6 +527,23 @@ const openMath = () => openSubject("ops");
 
 $("math").onclick = openMath;
 $("english").onclick = () => openSubject("eng");
+$("polish").onclick = () => openSubject("pol");
+$("openSpelling").onclick = () => { $("spellingMsg").textContent = ""; show("spelling"); };
+$("spellingLevels").onclick = e => {
+  if (e.target.tagName !== "BUTTON") return;
+  if (e.target.textContent === "Trudny") {
+    $("spellingMsg").textContent = `${e.target.textContent}: informacja wkrótce.`;
+    return;
+  }
+  $("spellingMsg").textContent = "";
+  op = "spell"; max = e.target.textContent === "Łatwy" ? 3 : 6;
+  count = Number(document.querySelector('input[name="spellCount"]:checked').value);
+  show("ready");
+  showBoard("boardReady");
+  $("go").focus();
+};
+$("spellingBack").onclick = () => show("pol");
+$("polBack").onclick = () => show("home");
 $("openColors").onclick = () => { $("colorMsg").textContent = ""; show("colors"); };
 $("colorLevels").onclick = e => {
   if (e.target.tagName !== "BUTTON") return;
@@ -595,7 +714,7 @@ $("go").onclick = () => {
   tick();
   ticking = setInterval(tick, 250);
 };
-const levelScreen = () => show({clock:"zegar", money:"money", colors:"colors"}[op] || "start");
+const levelScreen = () => show({clock:"zegar", money:"money", colors:"colors", spell:"spelling"}[op] || "start");
 $("cancel").onclick = levelScreen;
 
 $("tasks").addEventListener("submit", e => {
@@ -604,7 +723,7 @@ $("tasks").addEventListener("submit", e => {
   const empty = fields.find(id => $(id).value.trim() === "");
   if (empty) {
     $("result").textContent = `${player}, rozwiąż najpierw wszystkie zadania.`;
-    (op === "colors" ? $(empty).previousElementSibling.firstElementChild : $(empty)).focus();
+    (hasChoices() ? $(empty).previousElementSibling.querySelector("button") : $(empty)).focus();
     return;
   }
   if ($("check").disabled) return;
@@ -615,12 +734,12 @@ $("tasks").addEventListener("submit", e => {
   let good = 0;
   tasks.forEach(([a,b,min],i) => {
     const input = $("a" + i), m = $("m" + i);
-    if (op === "colors") for (const button of input.previousElementSibling.querySelectorAll(".answer")) button.disabled = true;
-    const ok = op === "colors" ? input.value === a : op === "clock" ? isTime(input.value.trim(), $("n" + i).value.trim(), a, b, min) : op === "money" ? amount(input.value) === inGrosze(a) : Number(input.value.trim()) === solve(a, b);
+    if (hasChoices()) for (const button of input.previousElementSibling.querySelectorAll(".answer")) button.disabled = true;
+    const ok = hasChoices() ? input.value === a : op === "clock" ? isTime(input.value.trim(), $("n" + i).value.trim(), a, b, min) : op === "money" ? amount(input.value) === inGrosze(a) : Number(input.value.trim()) === solve(a, b);
     if (ok) good++;
     input.readOnly = true;
     if (op === "clock") $("n" + i).readOnly = true;
-    m.textContent = ok ? "✓ dobrze" : `✗ wynik: ${op === "colors" ? a : op === "clock" ? clockText(a, b, min) + (a === 12 && b && !min ? " lub 24:00" : "") : op === "money" ? moneyText(inGrosze(a)) : solve(a, b)}`;
+    m.textContent = ok ? "✓ dobrze" : `✗ wynik: ${op === "spell" ? fillWord(min[0], a) : op === "colors" ? a : op === "clock" ? clockText(a, b, min) + (a === 12 && b && !min ? " lub 24:00" : "") : op === "money" ? moneyText(inGrosze(a)) : solve(a, b)}`;
     m.className = "mark " + (ok ? "ok" : "bad");
   });
   const percent = (Math.round(good * 1000 / tasks.length) / 10).toLocaleString("pl-PL");
