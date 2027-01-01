@@ -123,6 +123,8 @@ dialog .scale{width:calc(100% - 32px);margin:0 16px 12px}
 #colorTables td,.words-list td{text-align:left;overflow-wrap:anywhere}
 .heading button{margin-left:auto}
 .dot{display:inline-block;width:14px;height:14px;margin-right:8px;border:1px solid #555;border-radius:50%;vertical-align:-2px}
+#stats{border:2px solid var(--line);border-radius:12px;padding:0 12px}
+#stats progress{display:block;width:100%;height:14px;margin-top:6px;accent-color:var(--accent)}
 </style>
 <main>
   <h1 id="title">Edukacja</h1>
@@ -261,6 +263,10 @@ dialog .scale{width:calc(100% - 32px);margin:0 16px 12px}
   <section id="profile" hidden>
     <h2 id="profileName"></h2>
     <p>Odznakę dostajesz za bezbłędne ukończenie zadań: Łatwy – brązową, Średni – srebrną, Trudny – złotą.</p>
+    <div id="stats">
+      <p>Zdobyte odznaki: <strong id="badgePercent"></strong><progress id="badgeBar" max="100" aria-label="Procent zdobytych odznak"></progress></p>
+      <p>Czas spędzony na nauce: <strong id="studyTime"></strong></p>
+    </div>
     <p id="badgeTotal"></p>
     <div id="badges"></div>
     <button type="button" id="profileBack">← Przedmioty</button>
@@ -1202,18 +1208,39 @@ const SECTIONS = [
 ];
 let profiles = {};
 const profileKey = name => name.trim().toLocaleLowerCase("pl-PL");
+function saveProfiles(){
+  try { localStorage.setItem(PROFILE_STORE, JSON.stringify(profiles)); } catch (e) {}
+}
+// czas nauki: tylko zadania zakończone przyciskiem Sprawdź
+function addTime(name, ms){
+  const key = profileKey(name);
+  profiles[key] = profiles[key] || {badges:{}};
+  profiles[key].ms = (profiles[key].ms || 0) + ms;
+  saveProfiles();
+}
+function studyTime(ms){
+  const sec = Math.floor(ms / 1000), hours = Math.floor(sec / 3600);
+  return `${hours ? hours + " godz. " : ""}${Math.floor(sec / 60) % 60} min ${sec % 60} s`;
+}
 function award(name, badge){
   const key = profileKey(name);
   profiles[key] = profiles[key] || {badges:{}};
   const fresh = !profiles[key].badges[badge];
   profiles[key].badges[badge] = true;
-  try { localStorage.setItem(PROFILE_STORE, JSON.stringify(profiles)); } catch (e) {}
+  saveProfiles();
   return fresh;
 }
 const medal = (level, earned) => `<svg class="medal${earned ? "" : " locked"}" viewBox="0 0 40 48" aria-hidden="true"><path d="M8 2h9l5 16h-9zM32 2h-9l-5 16h9z" fill="#2457d6"/><circle cx="20" cy="31" r="15" fill="${MEDALS[level].color}" stroke="${MEDALS[level].edge}" stroke-width="2.5"/><path d="M20 22l2.6 5.5 6 .8-4.4 4.2 1.1 6-5.3-2.9-5.3 2.9 1.1-6-4.4-4.2 6-.8z" fill="${MEDALS[level].edge}"/></svg>`;
 function showProfile(){
   const owned = (profiles[profileKey(player)] || {}).badges || {};
   $("profileName").textContent = `Profil Ucznia: ${player}`;
+  const all = SECTIONS.flatMap(([, ops]) => ops.flatMap(name => [3,6,10].map(level => `${name}-${level}`)));
+  const got = all.filter(badge => owned[badge]).length;
+  // zaokrąglenie w dół: 100% dopiero po zdobyciu wszystkich odznak
+  const percent = Math.floor(got * 100 / all.length);
+  $("badgePercent").textContent = `${percent}% (${got} z ${all.length})`;
+  $("badgeBar").value = percent;
+  $("studyTime").textContent = studyTime((profiles[profileKey(player)] || {}).ms || 0);
   $("badgeTotal").textContent = "Twoje odznaki – " + [[3,"brązowe"],[6,"srebrne"],[10,"złote"]]
     .map(([level, label]) => `${label}: ${Object.keys(owned).filter(k => k.endsWith("-" + level)).length}`).join(", ");
   $("badges").innerHTML = SECTIONS.map(([subject, ops]) => `<h3>${subject}</h3>` + ops.map(name =>
@@ -1230,6 +1257,12 @@ try { boards = JSON.parse(localStorage.getItem(STORE)) || {}; } catch (e) {}
 const boardKey = () => `${op}-${max}-${count}`;
 const LEVELS = {3:"Łatwy", 6:"Średni", 10:"Trudny", 100:"Kompletny"};
 try { profiles = JSON.parse(localStorage.getItem(PROFILE_STORE)) || {}; } catch (e) {}
+// czas z wyników zapisanych przed dodaniem licznika (tablice trzymają po 10 najlepszych)
+const savedTime = {};
+for (const list of Object.values(boards))
+  for (const r of list) savedTime[profileKey(r.name)] = (savedTime[profileKey(r.name)] || 0) + r.ms;
+for (const [key, ms] of Object.entries(savedTime))
+  if (!profiles[key] || profiles[key].ms === undefined) addTime(key, ms);
 // bezbłędne wyniki zapisane wcześniej w tablicach też dają odznaki
 for (const [key, list] of Object.entries(boards)) {
   const [section, level] = key.split("-");
@@ -1319,6 +1352,7 @@ $("tasks").addEventListener("submit", e => {
   $("result").lastChild.textContent = `${head} Poprawne: ${good} z ${tasks.length} (${percent}%). Czas rozwiązywania: ${time}.`;
   const entry = {name:player, grade:grade(good, tasks.length), percent:Math.round(good * 1000 / tasks.length) / 10, ms, errors:tasks.length - good};
   saveResult(entry);
+  addTime(player, ms);
   if (good === tasks.length && MEDALS[max]) {
     const fresh = award(player, `${op}-${max}`);
     const note = document.createElement("span");
