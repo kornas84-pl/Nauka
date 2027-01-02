@@ -125,6 +125,24 @@ dialog .scale{width:calc(100% - 32px);margin:0 16px 12px}
 .dot{display:inline-block;width:14px;height:14px;margin-right:8px;border:1px solid #555;border-radius:50%;vertical-align:-2px}
 #stats{border:2px solid var(--line);border-radius:12px;padding:0 12px}
 #stats progress{display:block;width:100%;height:14px;margin-top:6px;accent-color:var(--accent)}
+ol.squares li{flex-direction:column;gap:8px;padding:14px 0;border-bottom:2px solid var(--line)}
+#openSudokuInfo{margin-left:auto}
+dialog>.grid{width:auto;margin-block:8px}
+.grid{display:grid;grid-template-columns:repeat(var(--n),minmax(0,52px));justify-content:center;gap:4px;width:100%}
+.grid>span,ol.squares .grid input{width:100%;height:52px;min-height:48px;padding:0;text-align:center;font:800 1.35rem "Baloo 2",system-ui,sans-serif}
+.grid>span{display:flex;align-items:center;justify-content:center;border:2px solid var(--line);border-radius:10px}
+ol.squares .grid input{border-color:var(--accent)}
+ol.squares .grid input.ok{border-color:var(--ok);color:var(--ok)}
+ol.squares .grid input.bad{border-color:var(--bad);color:var(--bad)}
+ol.squares .mark{text-align:center}
+.duel-buttons{display:grid;grid-template-columns:3fr 2fr;gap:8px;margin-bottom:16px}
+.duel-buttons button{font-size:.84rem;padding-inline:6px}
+#startDuel,#startOU,#startCH,#startCaps,#startMix{font-size:1.1rem}
+.why{display:block;width:100%;margin-top:4px;font:600 .95rem/1.4 Nunito,system-ui,sans-serif;color:var(--fg)}
+ol.words .mark:has(.why){width:100%}
+dialog ul{padding-left:20px;margin-block:6px;margin-right:16px}
+dialog ul ul{padding-left:18px;margin-right:0}
+dialog li{display:list-item;list-style:disc;font:inherit;padding:2px 0}
 </style>
 <main>
   <h1 id="title">Edukacja</h1>
@@ -151,6 +169,7 @@ dialog .scale{width:calc(100% - 32px);margin:0 16px 12px}
       <button type="button" id="div">Dzielenie</button>
       <button type="button" id="openZegar">Zegar</button>
       <button type="button" id="openMoney">Pieniądze</button>
+      <button type="button" id="openSudoku">Magiczne kwadraty - SUDOKU</button>
     </div>
     <button type="button" id="toHome">← Przedmioty</button>
   </section>
@@ -183,6 +202,29 @@ dialog .scale{width:calc(100% - 32px);margin:0 16px 12px}
       <button type="button" id="clockAll">Kompletny</button>
     </div>
     <button type="button" id="zegarBack">← Matematyka</button>
+  </section>
+
+  <section id="sudoku" hidden>
+    <h2>Magiczne kwadraty - SUDOKU</h2>
+    <div class="pick"><button type="button" id="openSudokuInfo" aria-haspopup="dialog">ⓘ Informacje</button></div>
+    <dialog id="sudokuInfo" aria-labelledby="sudokuInfoTitle">
+      <h2 id="sudokuInfoTitle">Magiczny kwadrat</h2>
+      <p>Wpisz brakujące cyfry od 1 do 9. W magicznym kwadracie <b>każdy rząd, każda kolumna i obie przekątne</b> dają tę samą sumę. Cyfry mogą się powtarzać.</p>
+      <p>Sumę znajdziesz, dodając cyfry z linii, w której nie brakuje żadnej.</p>
+      <p><b>Przykład rozwiązanego kwadratu:</b></p>
+      <div class="grid" style="--n:3"><span>2</span><span>7</span><span>6</span><span>9</span><span>5</span><span>1</span><span>4</span><span>3</span><span>8</span></div>
+      <p><b>Poziomo</b> ✓<br>2 + 7 + 6 = 15<br>9 + 5 + 1 = 15<br>4 + 3 + 8 = 15</p>
+      <p><b>Pionowo</b> ✓<br>2 + 9 + 4 = 15<br>7 + 5 + 3 = 15<br>6 + 1 + 8 = 15</p>
+      <p><b>Po skosie</b> ✓<br>2 + 5 + 8 = 15<br>6 + 5 + 4 = 15</p>
+      <p>Wszystkie linie dają 15, więc kwadrat jest rozwiązany prawidłowo.</p>
+      <p><button type="button" class="main" id="closeSudokuInfo">Zamknij</button></p>
+    </dialog>
+    <div class="menu" id="sudokuLevels">
+      <button type="button">Łatwy</button>
+      <button type="button">Średni</button>
+      <button type="button">Trudny</button>
+    </div>
+    <button type="button" id="sudokuBack">← Matematyka</button>
   </section>
 
   <section id="money" hidden>
@@ -236,14 +278,187 @@ dialog .scale{width:calc(100% - 32px);margin:0 16px 12px}
   <section id="pol" hidden>
     <h2>Język Polski</h2>
     <div class="menu">
-      <button type="button" id="openSpelling">Ortografia</button>
+      <button type="button" id="openSpelling">Dyktando</button>
       <button type="button" id="openGrammar">Gramatyka</button>
+      <button type="button" id="openDuel">Potyczki ortograficzne</button>
     </div>
     <button type="button" id="polBack">← Przedmioty</button>
   </section>
 
+  <section id="duel" hidden>
+    <h2>Potyczki ortograficzne</h2>
+    <div class="duel-buttons">
+      <button type="button" id="startDuel">Potyczka „rz” i „ż”</button>
+      <button type="button" id="openRules" aria-haspopup="dialog">ⓘ Zasady pisowni</button>
+    </div>
+    <dialog id="rules" aria-labelledby="rulesTitle">
+      <h2 id="rulesTitle">Zasady pisowni „rz” i „ż”</h2>
+      <p>„Rz” piszemy wtedy, gdy w innych formach lub wyrazach pokrewnych wymienia się ono na „r”, a „ż” — gdy wymienia się na „g”, „dz”, „h”, „z”, „ź” lub „s”. Gdy wymiany nie ma, pisownię trzeba zapamiętać albo kierować się zakończeniami wyrazów i literą stojącą przed „rz”.</p>
+      <h3>Kiedy piszemy „rz”</h3>
+      <ul>
+        <li><b>Wymiana na „r”:</b> morze – morski, rowerzysta – rower, dworzec – dworowy, dobrze – dobry, orzeł – orli.</li>
+        <li><b>Po spółgłoskach p, b, t, d, k, g, ch, j, w:</b> przygoda, brzeg, trzy, drzewo, krzesło, grzyb, chrzan, ujrzeć, wrzos.</li>
+        <li><b>Zakończenia zawodów i wykonawców czynności -arz, -erz, -mistrz, -mierz:</b> piekarz, żołnierz, zegarmistrz, ciśnieniomierz.</li>
+        <li><b>Wyjątki po spółgłoskach</b> (piszemy „ż” lub „sz”, nie „rz”):
+          <ul>
+            <li>przymiotniki w stopniu wyższym i najwyższym zakończone na -szy (gdy rdzeń kończy się na g lub ż): lżejszy, droższy, bliższy;</li>
+            <li>partykuła że dodana do wyrazu: także, chyba że;</li>
+            <li>kilka pojedynczych słów do zapamiętania: pszczoła, kształt, kszyk, bukszpan, gżegżółka.</li>
+          </ul>
+        </li>
+      </ul>
+      <h3>Kiedy piszemy „ż”</h3>
+      <ul>
+        <li><b>Wymiana na g, dz, h, z, ź, s:</b>
+          <ul>
+            <li>ż : g — nóżka – noga, książka – księga, śnieżny – śnieg;</li>
+            <li>ż : dz — mosiężny – mosiądz, pieniężny – pieniądz;</li>
+            <li>ż : h — drużyna – druh, watażka – wataha;</li>
+            <li>ż : z — każę – kazać, wożę – wozić;</li>
+            <li>ż : ź — grożę – grozić, mrożonka – mróz (mroźny);</li>
+            <li>ż : s — niżej – nisko, bliżej – blisko.</li>
+          </ul>
+        </li>
+        <li><b>Po literach l, ł, r, n:</b> lżej, małża, rżeć, oranżada.</li>
+        <li><b>W zakończeniach -aż, -eż</b> (rzeczowniki): garaż, bagaż, bandaż, młodzież, odzież, kradzież.</li>
+        <li><b>W partykule -że / -ż wzmacniającej wypowiedź:</b> chodźże, cóż, otóż, już.</li>
+      </ul>
+      <h3>Słowa niewymienne do zapamiętania</h3>
+      <p>Część wyrazów nie ma żadnej wymiany ani podpowiedzi w sąsiedniej literze:</p>
+      <ul>
+        <li><b>z „rz”:</b> rzeka, rzepa, rząd, rzecz, rzucać, rzadki, orzech, jarzyna, zwierzę, burza;</li>
+        <li><b>z „ż”:</b> żaba, żyrafa, żółw, żółty, żagiel, żart, jeż, nóż, róża, wieża.</li>
+      </ul>
+      <p><b>Uwaga na wyrazy brzmiące tak samo, ale o różnym znaczeniu:</b> morze (woda, bo morski) i może (czasownik, bo mogę), warzyć (gotować, bo war) i ważyć (sprawdzać ciężar, bo waga).</p>
+      <p><button type="button" class="main" id="closeRules">Zamknij</button></p>
+    </dialog>
+    <div class="duel-buttons">
+      <button type="button" id="startOU">Potyczka „ó” i „u”</button>
+      <button type="button" id="openOURules" aria-haspopup="dialog">ⓘ Zasady pisowni</button>
+    </div>
+    <dialog id="ouRules" aria-labelledby="ouRulesTitle">
+      <h2 id="ouRulesTitle">Zasady pisowni „ó” i „u”</h2>
+      <p>„Ó” piszemy wtedy, gdy w innych formach lub wyrazach pokrewnych wymienia się ono na „o”, „e” albo „a”, a „u” — w zakończeniach wyrazów, na początku i końcu słowa oraz wtedy, gdy nie ma wymiany.</p>
+      <h3>Kiedy piszemy „ó”</h3>
+      <ul>
+        <li><b>Wymiana na o, e lub a:</b>
+          <ul>
+            <li>ó : o — stół – stoły, nóż – noże, lód – lody, ogród – ogrody, mróz – mrozy;</li>
+            <li>ó : e — pióro – pierze, siódmy – siedem, wiózł – wiezie;</li>
+            <li>ó : a — wrócić – wracać, skrócić – skracać, powtórzyć – powtarzać.</li>
+          </ul>
+        </li>
+        <li><b>W zakończeniach -ów, -ówka, -ówna:</b> Kraków, domów, kotów, ołówków, lodówka, Nowakówna.
+          <ul><li><b>Wyjątek do zapamiętania:</b> skuwka i wsuwka (pochodzą od czasowników skuć, wsuwać, dlatego mają „u”).</li></ul>
+        </li>
+        <li><b>Na początku kilku wyrazów</b> (wyjątki od reguły dla „u”): ósmy, ósemka, ów, ówczesny, ówdzie.</li>
+      </ul>
+      <h3>Kiedy piszemy „u”</h3>
+      <ul>
+        <li><b>Na końcu wyrazu</b> (nigdy nie stawiamy tam „ó”): domu, kotu, stołu, psu, znowu, pomalutku.</li>
+        <li><b>Na początku wyrazu</b> (poza wyjątkami z „ó” wyżej): ulica, ucho, uczeń, urodziny, uśmiech.</li>
+        <li><b>W zakończeniach czasowników -uj, -uje, -ujesz, -ujemy:</b> maluj, rysuje, gotujesz, budujemy, dziękuję.</li>
+        <li><b>W zakończeniach rzeczowników i przymiotników -un, -unek, -us, -usz, -uch, -utki, -usieńki:</b> opiekun, rysunek, kaktus, kapelusz, maluch, malutki, cieplusieńki.</li>
+      </ul>
+      <h3>Słowa niewymienne do zapamiętania</h3>
+      <ul>
+        <li><b>z „ó”:</b> góra, król, królik, żółw, żółty, róża, ogórek, jaskółka, późno, wiewiórka, córka.</li>
+        <li><b>z „u”:</b> kura, kuchnia, kubek, chmura, but, burza, dziura, kciuk, pudełko, lustro, sukienka.</li>
+      </ul>
+      <p><b>Uwaga na wyrazy brzmiące tak samo, ale o innym znaczeniu:</b> Bóg (bo boga) i buk (drzewo), bród (płytkie miejsce w rzece, bo brodzić) i brud (nieczystość), mór (zaraza, bo morowy) i mur (ściana).</p>
+      <p><button type="button" class="main" id="closeOURules">Zamknij</button></p>
+    </dialog>
+    <div class="duel-buttons">
+      <button type="button" id="startCH">Potyczka „ch” i „h”</button>
+      <button type="button" id="openCHRules" aria-haspopup="dialog">ⓘ Zasady pisowni</button>
+    </div>
+    <dialog id="chRules" aria-labelledby="chRulesTitle">
+      <h2 id="chRulesTitle">Zasady pisowni „ch” i „h”</h2>
+      <p>„Ch” piszemy wtedy, gdy w innych formach lub wyrazach pokrewnych wymienia się ono na „sz”, stoi po literze „s” albo na końcu wyrazu, a „h” — gdy wymienia się na „g”, „z”, „ż” lub „dz”. Gdy wymiany nie ma, pisownię trzeba zapamiętać (wiele słów z „h” to wyrazy zapożyczone z innych języków).</p>
+      <h3>Kiedy piszemy „ch”</h3>
+      <ul>
+        <li><b>Wymiana na sz:</b> mucha – muszka, ucho – uszko, suchy – susza, cichy – cisza, duch – dusza, śmiech – śmieszny.</li>
+        <li><b>Po literze s:</b> schody, schron, schować, wschód, schnąć, schludny.</li>
+        <li><b>Na końcu wyrazu:</b> dach, groch, strach, uśmiech, mech, piach.
+          <ul><li><b>Wyjątki na końcu wyrazu</b> (piszemy „h”): druh (bo drużyna), Allah. W wykrzyknikach ach i och jest „ch”.</li></ul>
+        </li>
+      </ul>
+      <h3>Kiedy piszemy „h”</h3>
+      <ul>
+        <li><b>Wymiana na g, z, ż lub dz:</b>
+          <ul>
+            <li>h : g — wahać się – waga, wahadło – waga;</li>
+            <li>h : ż — druh – drużyna, wataha – watażka;</li>
+            <li>h : z — błahy – błazen.</li>
+          </ul>
+        </li>
+        <li><b>W cząstkach obcego pochodzenia na początku wyrazu:</b> hiper- (hipermarket), hipo- (hipopotam), hekt- (hektar), hemi- (hemisfera), hydro- (hydroelektrownia), helio- (heliotrop).</li>
+        <li><b>Po literze z</b> (w nielicznych wyrazach): zhardzieć, zharmonizować.</li>
+      </ul>
+      <h3>Słowa niewymienne do zapamiętania</h3>
+      <ul>
+        <li><b>z „ch”:</b> chleb, chmura, choinka, chory, chłopiec, chusteczka, chata, chomik, kuchnia, marchewka.</li>
+        <li><b>z „h”:</b> hak, hamak, hamulec, hałas, herbata, harcerz, historia, hokej, hotel, huśtawka, bohater, wehikuł.</li>
+      </ul>
+      <p><b>Uwaga na wyrazy brzmiące tak samo, ale o różnym znaczeniu:</b> chart (rasa psa) i hart (siła, np. hart ducha), hełm (nakrycie głowy żołnierza) i Chełm (miasto).</p>
+      <p><button type="button" class="main" id="closeCHRules">Zamknij</button></p>
+    </dialog>
+    <div class="duel-buttons">
+      <button type="button" id="startCaps">Potyczka „duże” i „małe” litery</button>
+      <button type="button" id="openCapsRules" aria-haspopup="dialog">ⓘ Zasady pisowni</button>
+    </div>
+    <dialog id="capsRules" aria-labelledby="capsRulesTitle">
+      <h2 id="capsRulesTitle">Wielkie i małe litery</h2>
+      <p>Wielką literą (potocznie: z dużej litery) piszemy pierwszy wyraz każdego zdania oraz nazwy własne — czyli imiona, nazwiska, konkretne miejsca, święta, tytuły i marki. Nazwy pospolite, dni tygodnia, miesiące oraz przymiotniki utworzone od nazw miejsc piszemy małą literą.</p>
+      <h3>Na początku tekstu i w zwrotach grzecznościowych</h3>
+      <ul>
+        <li><b>Pierwszy wyraz w zdaniu</b> (po kropce, znaku zapytania lub wykrzykniku, a także na początku nowego akapitu): Dzisiaj świeci słońce. Czy idziesz na spacer?</li>
+        <li><b>Zaimki i rzeczowniki w listach, mailach i życzeniach</b> (ze względów grzecznościowych): Ty, Ciebie, Twój, Wy, Wasz, Pan, Pani, Państwo, Babciu, Mamo, Przyjacielu.</li>
+      </ul>
+      <h3>Ludzie, zwierzęta i mieszkańcy</h3>
+      <ul>
+        <li><b>Imiona, nazwiska, pseudonimy i przydomki:</b> Anna Nowak, Adam Mickiewicz, Bolesław Chrobry, Kubuś Puchatek.</li>
+        <li><b>Imiona własne zwierząt</b> (oraz drzew, aut czy zabawek): Burek, Mruczek, Reksio, dąb Bartek.</li>
+        <li><b>Nazwy mieszkańców państw, kontynentów, regionów i planet:</b> Polak, Polka, Europejczyk, Ślązak, Kaszub, Marsjanin.</li>
+        <li><b>Nazwy mieszkańców miast i wsi</b> — od 2026 roku też wielką literą: Katowiczanin, Krakowianin, Warszawianka.</li>
+      </ul>
+      <h3>Geografia i kosmos</h3>
+      <ul>
+        <li><b>Państwa, miasta, wsie, dzielnice, kontynenty i krainy:</b> Polska, Katowice, Europa, Śląsk, Mazury.</li>
+        <li><b>Rzeki, jeziora, morza, oceany, góry i wyspy:</b> Wisła, Śniardwy, Morze Bałtyckie (albo Bałtyk), Tatry, Rysy, Wolin. Wyrazy ogólne takie jak rzeka, jezioro, góra przed nazwą piszemy małą literą (rzeka Wisła, góra Giewont), chyba że są częścią oficjalnej nazwy (Morze Bałtyckie, Ocean Atlantycki).</li>
+        <li><b>Ulice, place, aleje i parki:</b> ulica Mariacka, Aleja Korfantego, Plac Sejmu Śląskiego, Park Śląski. Słowo „ulica” piszemy małą literą, a „Aleja”, „Plac” i „Park” od 2026 roku wielką.</li>
+        <li><b>Planety, gwiazdy i gwiazdozbiory:</b> Ziemia, Mars, Słońce, Księżyc, Wielka Niedźwiedzica. Gdy mówimy o ziemi jako o glebie albo o słońcu jako o świetle (siedzę na ziemi, świeci słońce), piszemy je małą literą.</li>
+      </ul>
+      <h3>Święta, tytuły, instytucje i marki</h3>
+      <ul>
+        <li><b>Święta i dni świąteczne:</b> Boże Narodzenie, Wielkanoc, Wszystkich Świętych, Dzień Babci, Dzień Dziecka, Nowy Rok. Zwyczaje i zabawy piszemy małą literą: andrzejki, mikołajki, walentynki.</li>
+        <li><b>Tytuły książek, filmów, bajek, wierszy i gier</b> (wielką literą piszemy pierwszy wyraz oraz nazwy własne w środku): Akademia pana Kleksa, Król Lew, Lokomotywa, W pustyni i w puszczy.</li>
+        <li><b>Nazwy firm, szkół, urzędów i klubów:</b> Szkoła Podstawowa nr 1, Biblioteka Śląska, Narodowy Bank Polski.</li>
+        <li><b>Marki i nazwy produktów:</b> Samsung, Lego, Volkswagen.</li>
+      </ul>
+      <h3>Najczęstsze pułapki (piszemy małą literą)</h3>
+      <ul>
+        <li><b>Dni tygodnia i miesiące:</b> poniedziałek, sobota, styczeń, maj, grudzień.</li>
+        <li><b>Pory roku:</b> wiosna, lato, jesień, zima.</li>
+        <li><b>Przymiotniki odpowiadające na pytanie „jaki?”:</b> polski, śląski, katowicki, angielski, świąteczny (np. język polski, zamek królewski).</li>
+        <li><b>Nazwy przedmiotów szkolnych</b> (gdy nie są oficjalną nazwą w dokumencie): matematyka, przyroda, język polski, plastyka.</li>
+      </ul>
+      <p><button type="button" class="main" id="closeCapsRules">Zamknij</button></p>
+    </dialog>
+    <div class="duel-buttons">
+      <button type="button" id="startMix">Potyczki bez ograniczeń</button>
+      <button type="button" id="openMixRules" aria-haspopup="dialog">ⓘ Zasady pisowni</button>
+    </div>
+    <dialog id="mixRules" aria-labelledby="mixRulesTitle">
+      <h2 id="mixRulesTitle">Potyczki bez ograniczeń</h2>
+      <p>Obowiązują wszystkie zasady: „rz”, „ż”, „ó”, „u”, „ch”, „h”, „duże” i „małe”.</p>
+      <p><button type="button" class="main" id="closeMixRules">Zamknij</button></p>
+    </dialog>
+    <button type="button" id="duelBack">← Język Polski</button>
+  </section>
+
   <section id="spelling" hidden>
-    <h2>Ortografia</h2>
+    <h2>Dyktando</h2>
     <fieldset>
       <legend>Ile zadań chcesz rozwiązać?</legend>
       <div class="counts">
@@ -566,6 +781,94 @@ function draw(limit){
   return shuffle(fresh.concat(swapped).slice(0, count));
 }
 
+// magiczne kwadraty: łatwy 3×3 (suma do 20), średni 4×4 (do 30), trudny 5×5 (do 40)
+// cyfry 1–9; rzędy, kolumny i obie przekątne mają tę samą sumę; tyle pustych pól, ile wynosi bok
+// different: ile różnych cyfr ma być co najmniej, żeby kwadrat nie był zbyt monotonny
+const SQUARES = {3:{n:3, min:12, max:20, different:5}, 6:{n:4, min:18, max:30, different:6}, 10:{n:5, min:22, max:40, different:7}};
+// numery pól w każdej linii
+function squareLines(n){
+  const range = Array.from({length: n}, (_, i) => i);
+  return range.map(r => range.map(c => r * n + c))
+    .concat(range.map(c => range.map(r => r * n + c)))
+    .concat([range.map(i => i * n + i), range.map(i => i * n + n - 1 - i)]);
+}
+function magicSquare(n, sum){
+  const lines = squareLines(n), cells = Array(n * n).fill(0);
+  let steps = 0;
+  // linia nadal może dać sumę, jeśli puste pola (od 1 do 9) wystarczą na resztę
+  const possible = line => {
+    let total = 0, empty = 0;
+    for (const k of line) cells[k] ? total += cells[k] : empty++;
+    return sum - total >= empty && sum - total <= 9 * empty;
+  };
+  const fill = i => {
+    if (i === n * n) return true;
+    if (++steps > 20000) return false;
+    const mine = lines.filter(line => line.includes(i));
+    for (const v of shuffle([1,2,3,4,5,6,7,8,9])) {
+      cells[i] = v;
+      if (mine.every(possible) && fill(i + 1)) return true;
+    }
+    cells[i] = 0;
+    return false;
+  };
+  return fill(0) ? cells : null;
+}
+// puste pola dają się odgadnąć po kolei, a co najmniej jedna linia jest pełna, żeby poznać sumę
+function solvable(n, blanks){
+  const lines = squareLines(n), left = new Set(blanks);
+  if (!lines.some(line => !line.some(k => left.has(k)))) return false;
+  let found = true;
+  while (left.size && found) {
+    found = false;
+    for (const line of lines) {
+      const empty = line.filter(k => left.has(k));
+      if (empty.length === 1) { left.delete(empty[0]); found = true; }
+    }
+  }
+  return !left.size;
+}
+function drawSquares(limit){
+  const {n, min, max: top, different} = SQUARES[limit];
+  const round = [], seen = new Set();
+  while (round.length < count) {
+    // w kwadracie 3×3 suma zawsze dzieli się przez 3
+    const sum = min + Math.floor(Math.random() * (top - min + 1));
+    if (n === 3 && sum % 3) continue;
+    const cells = magicSquare(n, sum);
+    if (!cells || new Set(cells).size < different || seen.has(cells.join())) continue;
+    // bez dwóch takich samych rzędów
+    if (new Set(Array.from({length: n}, (_, r) => cells.slice(r * n, r * n + n).join())).size < n) continue;
+    seen.add(cells.join());
+    let blanks;
+    do blanks = shuffle(Array.from({length: n * n}, (_, i) => i)).slice(0, n).sort((a, b) => a - b);
+    while (!solvable(n, blanks));
+    round.push([cells, blanks]);
+  }
+  return round;
+}
+function squareItem(i, [cells, blanks]){
+  const n = Math.sqrt(cells.length);
+  const grid = cells.map((v, k) => blanks.includes(k)
+    ? `<input id="a${i}_${k}" inputmode="numeric" maxlength="1" autocomplete="off" aria-label="Kwadrat ${i + 1}, rząd ${Math.floor(k / n) + 1}, kolumna ${k % n + 1}">`
+    : `<span>${v}</span>`).join("");
+  return `<li><span>Uzupełnij magiczny kwadrat.</span><div class="grid" style="--n:${n}">${grid}</div><span class="mark" id="m${i}"></span></li>`;
+}
+// każde pole liczy się osobno i dostaje swój kolor; wynikiem jest liczba dobrych pól
+function checkSquare(i, [cells, blanks]){
+  let good = 0;
+  for (const k of blanks) {
+    const input = $(`a${i}_${k}`), ok = input.value.trim() === String(cells[k]);
+    input.readOnly = true;
+    input.className = ok ? "ok" : "bad";
+    if (ok) good++;
+  }
+  const all = good === blanks.length, m = $("m" + i);
+  m.textContent = all ? "✓ dobrze" : `✗ brakujące cyfry (rzędami od góry): ${blanks.map(k => cells[k]).join(", ")}`;
+  m.className = "mark " + (all ? "ok" : "bad");
+  return good;
+}
+
 // progi ocen: 100% = 6, a "powyżej" znaczy więcej niż dany próg
 function grade(good, total){
   const p = good * 100 / total;
@@ -823,6 +1126,883 @@ function drawSpell(limit){
     return [letters.join("|"), letters.map(letter => PAIRS.find(pair => pair.includes(letter))), [texts, HINTS[word] || ""]];
   });
 }
+// potyczka „rz” i „ż”: słowa z przesłanej listy; "_" to spacja w wyrażeniu
+const DUEL_WORDS = [...new Set((
+  "morze rowerzysta dworzec dobrze orzeł marzec wierzyć mierzyć tworzyć starzec kucharz lekarz murarz malarz stolarz piekarz pisarz aktorze jeziorze komarze zegarze podwórze wzgórze porze wietrze siostrze lustrze piętrze swetrze cukrze " +
+  "przygoda przykład przyjaźń przycisk brzeg brzoza brzmienie brzoskwinia trzy trzeba trzewik trzmiel drzewo drzwi drzazga drzemka krzesło krzak krzyk krzyż grzyb grzmot grzebień grządka chrzan chrzest chrząszcz ujrzeć dojrzeć wrzos " +
+  "drukarz ślusarz blacharz szklarz dekarz brukarz kominiarz marynarz piłkarz siatkarz koszykarz narciarz żołnierz rycerz harcerz szermierz fałszerz zegarmistrz burmistrz kuchmistrz ciśnieniomierz kątomierz " +
+  "lżejszy najlżejszy droższy najdroższy bliższy najbliższy niższy najniższy wyższy najwyższy węższy najwęższy sroższy najsroższy tęższy najtęższy także chyba_że jako_że mimo_że tyle_że skoro_że pszczelarz gżegżółka " +
+  "nóżka książka śnieżny brzeżek krążek wstążka dróżka rożek stożek pierożek pieniężny mosiężny księżna drużyna watażka każę wożę wiążę liżę mażę grożę mrożonka łażę rażę niżej bliżej wyżej wężej dłużej srożej " +
+  "lżej ulżyć ulżyło zelżeć zelżało małża małżeństwo małżeński małżowina rżeć rżenie rży zarżeć zarżał oranżada oranż oranżeria rewanż rewanżować melanż branża branżowy aranżacja aranżować szantaż szantażować " +
+  "garaż bagaż bandaż masaż makijaż tatuaż reportaż montaż demontaż pilotaż instruktaż sondaż wernisaż kolaż pejzaż miraż metraż litraż tonaż wiraż stelaż pasaż sabotaż kamuflaż młodzież odzież kradzież grabież " +
+  "chodźże cóż otóż już idźże zróbże powiedzże dajże weźże siądźże stańże patrzże słuchajże przestańże uciekajże wracajże otwórzże zamknijże napiszże przeczytajże pomóżże zaczekajże uważajże biegnijże skoczże krzyknijże zaśpiewajże zatańczże przynieśże zanieśże " +
+  "rzeka rzepa rząd rzecz rzucać rzadki orzech jarzyna zwierzę burza rzodkiewka rzęsa rzut rzemiosło rzeźba rzeżucha rządy korzeń kołnierz talerz kalendarz cmentarz korytarz pęcherz nietoperz pancerz wierzba wierzchołek zorza wieczerza " +
+  "żaba żyrafa żółw żółty żagiel żart jeż nóż róża wieża żuk żubr żołędź żołądek żebro żelazko żarówka żyto życie życzenie żmija żyletka żyrandol żongler żłobek żywica żar żal żeton żurnal "
+).trim().split(/\s+/))];
+// podpowiedź tylko tam, gdzie obie pisownie dają istniejące słowo
+const DUEL_HINTS = {"morze":"morski", "każę":"od: kazać"};
+// wyjaśnienie zasady dla każdej luki słowa, pokazywane po błędzie
+const DUEL_WHY = {
+  "morze":["„rz”, bo wymienia się na „r”: morze – morski."],
+  "rowerzysta":["„rz”, bo wymienia się na „r”: rowerzysta – rower."],
+  "dworzec":["„rz”, bo wymienia się na „r”: dworzec – dwór."],
+  "dobrze":["„rz”, bo wymienia się na „r”: dobrze – dobry."],
+  "orzeł":["„rz”, bo wymienia się na „r”: orzeł – orli."],
+  "marzec":["„rz”, bo wymienia się na „r”: marzec – marcowy."],
+  "wierzyć":["„rz”, bo wymienia się na „r”: wierzyć – wiara."],
+  "mierzyć":["„rz”, bo wymienia się na „r”: mierzyć – miara."],
+  "tworzyć":["„rz”, bo wymienia się na „r”: tworzyć – twór."],
+  "starzec":["„rz”, bo wymienia się na „r”: starzec – stary."],
+  "kucharz":["„rz”, bo wyrazy z zakończeniem -arz (zawody, osoby, przyrządy) piszemy przez „rz”."],
+  "lekarz":["„rz”, bo wyrazy z zakończeniem -arz (zawody, osoby, przyrządy) piszemy przez „rz”."],
+  "murarz":["„rz”, bo wyrazy z zakończeniem -arz (zawody, osoby, przyrządy) piszemy przez „rz”."],
+  "malarz":["„rz”, bo wyrazy z zakończeniem -arz (zawody, osoby, przyrządy) piszemy przez „rz”."],
+  "stolarz":["„rz”, bo wyrazy z zakończeniem -arz (zawody, osoby, przyrządy) piszemy przez „rz”."],
+  "piekarz":["„rz”, bo wyrazy z zakończeniem -arz (zawody, osoby, przyrządy) piszemy przez „rz”."],
+  "pisarz":["„rz”, bo wyrazy z zakończeniem -arz (zawody, osoby, przyrządy) piszemy przez „rz”."],
+  "aktorze":["„rz”, bo wymienia się na „r”: aktorze – aktor."],
+  "jeziorze":["„rz”, bo wymienia się na „r”: jeziorze – jezioro."],
+  "komarze":["„rz”, bo wymienia się na „r”: komarze – komar."],
+  "zegarze":["„rz”, bo wymienia się na „r”: zegarze – zegar."],
+  "podwórze":["„rz”, bo wymienia się na „r”: podwórze – dwór."],
+  "wzgórze":["„rz”, bo wymienia się na „r”: wzgórze – góra."],
+  "porze":["„rz”, bo wymienia się na „r”: porze – pora."],
+  "wietrze":["„rz”, bo wymienia się na „r”: wietrze – wiatr."],
+  "siostrze":["„rz”, bo wymienia się na „r”: siostrze – siostra."],
+  "lustrze":["„rz”, bo wymienia się na „r”: lustrze – lustro."],
+  "piętrze":["„rz”, bo wymienia się na „r”: piętrze – piętro."],
+  "swetrze":["„rz”, bo wymienia się na „r”: swetrze – sweter."],
+  "cukrze":["„rz”, bo wymienia się na „r”: cukrze – cukier."],
+  "przygoda":["„rz”, bo po spółgłosce „p” piszemy „rz”."],
+  "przykład":["„rz”, bo po spółgłosce „p” piszemy „rz”."],
+  "przyjaźń":["„rz”, bo po spółgłosce „p” piszemy „rz”."],
+  "przycisk":["„rz”, bo po spółgłosce „p” piszemy „rz”."],
+  "brzeg":["„rz”, bo po spółgłosce „b” piszemy „rz”."],
+  "brzoza":["„rz”, bo po spółgłosce „b” piszemy „rz”."],
+  "brzmienie":["„rz”, bo po spółgłosce „b” piszemy „rz”."],
+  "brzoskwinia":["„rz”, bo po spółgłosce „b” piszemy „rz”."],
+  "trzy":["„rz”, bo po spółgłosce „t” piszemy „rz”."],
+  "trzeba":["„rz”, bo po spółgłosce „t” piszemy „rz”."],
+  "trzewik":["„rz”, bo po spółgłosce „t” piszemy „rz”."],
+  "trzmiel":["„rz”, bo po spółgłosce „t” piszemy „rz”."],
+  "drzewo":["„rz”, bo po spółgłosce „d” piszemy „rz”."],
+  "drzwi":["„rz”, bo po spółgłosce „d” piszemy „rz”."],
+  "drzazga":["„rz”, bo po spółgłosce „d” piszemy „rz”."],
+  "drzemka":["„rz”, bo po spółgłosce „d” piszemy „rz”."],
+  "krzesło":["„rz”, bo po spółgłosce „k” piszemy „rz”."],
+  "krzak":["„rz”, bo po spółgłosce „k” piszemy „rz”."],
+  "krzyk":["„rz”, bo po spółgłosce „k” piszemy „rz”."],
+  "krzyż":["„rz”, bo po spółgłosce „k” piszemy „rz”.", "To słowo z „ż” niewymiennym – trzeba je zapamiętać."],
+  "grzyb":["„rz”, bo po spółgłosce „g” piszemy „rz”."],
+  "grzmot":["„rz”, bo po spółgłosce „g” piszemy „rz”."],
+  "grzebień":["„rz”, bo po spółgłosce „g” piszemy „rz”."],
+  "grządka":["„rz”, bo po spółgłosce „g” piszemy „rz”."],
+  "chrzan":["„rz”, bo po spółgłosce „ch” piszemy „rz”."],
+  "chrzest":["„rz”, bo po spółgłosce „ch” piszemy „rz”."],
+  "chrząszcz":["„rz”, bo po spółgłosce „ch” piszemy „rz”."],
+  "ujrzeć":["„rz”, bo po spółgłosce „j” piszemy „rz”."],
+  "dojrzeć":["„rz”, bo po spółgłosce „j” piszemy „rz”."],
+  "wrzos":["„rz”, bo po spółgłosce „w” piszemy „rz”."],
+  "drukarz":["„rz”, bo wyrazy z zakończeniem -arz (zawody, osoby, przyrządy) piszemy przez „rz”."],
+  "ślusarz":["„rz”, bo wyrazy z zakończeniem -arz (zawody, osoby, przyrządy) piszemy przez „rz”."],
+  "blacharz":["„rz”, bo wyrazy z zakończeniem -arz (zawody, osoby, przyrządy) piszemy przez „rz”."],
+  "szklarz":["„rz”, bo wyrazy z zakończeniem -arz (zawody, osoby, przyrządy) piszemy przez „rz”."],
+  "dekarz":["„rz”, bo wyrazy z zakończeniem -arz (zawody, osoby, przyrządy) piszemy przez „rz”."],
+  "brukarz":["„rz”, bo wyrazy z zakończeniem -arz (zawody, osoby, przyrządy) piszemy przez „rz”."],
+  "kominiarz":["„rz”, bo wyrazy z zakończeniem -arz (zawody, osoby, przyrządy) piszemy przez „rz”."],
+  "marynarz":["„rz”, bo wyrazy z zakończeniem -arz (zawody, osoby, przyrządy) piszemy przez „rz”."],
+  "piłkarz":["„rz”, bo wyrazy z zakończeniem -arz (zawody, osoby, przyrządy) piszemy przez „rz”."],
+  "siatkarz":["„rz”, bo wyrazy z zakończeniem -arz (zawody, osoby, przyrządy) piszemy przez „rz”."],
+  "koszykarz":["„rz”, bo wyrazy z zakończeniem -arz (zawody, osoby, przyrządy) piszemy przez „rz”."],
+  "narciarz":["„rz”, bo wyrazy z zakończeniem -arz (zawody, osoby, przyrządy) piszemy przez „rz”."],
+  "żołnierz":["To słowo z „ż” niewymiennym – trzeba je zapamiętać.", "„rz”, bo wyrazy z zakończeniem -erz (zawody, osoby, przyrządy) piszemy przez „rz”."],
+  "rycerz":["„rz”, bo wyrazy z zakończeniem -erz (zawody, osoby, przyrządy) piszemy przez „rz”."],
+  "harcerz":["„rz”, bo wyrazy z zakończeniem -erz (zawody, osoby, przyrządy) piszemy przez „rz”."],
+  "szermierz":["„rz”, bo wyrazy z zakończeniem -mierz (zawody, osoby, przyrządy) piszemy przez „rz”."],
+  "fałszerz":["„rz”, bo wyrazy z zakończeniem -erz (zawody, osoby, przyrządy) piszemy przez „rz”."],
+  "zegarmistrz":["„rz”, bo wyrazy z zakończeniem -mistrz (zawody, osoby, przyrządy) piszemy przez „rz”."],
+  "burmistrz":["„rz”, bo wyrazy z zakończeniem -mistrz (zawody, osoby, przyrządy) piszemy przez „rz”."],
+  "kuchmistrz":["„rz”, bo wyrazy z zakończeniem -mistrz (zawody, osoby, przyrządy) piszemy przez „rz”."],
+  "ciśnieniomierz":["„rz”, bo wyrazy z zakończeniem -mierz (zawody, osoby, przyrządy) piszemy przez „rz”."],
+  "kątomierz":["„rz”, bo wyrazy z zakończeniem -mierz (zawody, osoby, przyrządy) piszemy przez „rz”."],
+  "lżejszy":["„ż” przed -szy w stopniu wyższym i najwyższym: lżejszy – lekki."],
+  "najlżejszy":["„ż” przed -szy w stopniu wyższym i najwyższym: najlżejszy – lekki."],
+  "droższy":["„ż” przed -szy w stopniu wyższym i najwyższym: droższy – drogi."],
+  "najdroższy":["„ż” przed -szy w stopniu wyższym i najwyższym: najdroższy – drogi."],
+  "bliższy":["„ż” przed -szy w stopniu wyższym i najwyższym: bliższy – bliski."],
+  "najbliższy":["„ż” przed -szy w stopniu wyższym i najwyższym: najbliższy – bliski."],
+  "niższy":["„ż” przed -szy w stopniu wyższym i najwyższym: niższy – niski."],
+  "najniższy":["„ż” przed -szy w stopniu wyższym i najwyższym: najniższy – niski."],
+  "wyższy":["„ż” przed -szy w stopniu wyższym i najwyższym: wyższy – wysoki."],
+  "najwyższy":["„ż” przed -szy w stopniu wyższym i najwyższym: najwyższy – wysoki."],
+  "węższy":["„ż” przed -szy w stopniu wyższym i najwyższym: węższy – wąski."],
+  "najwęższy":["„ż” przed -szy w stopniu wyższym i najwyższym: najwęższy – wąski."],
+  "sroższy":["„ż” przed -szy w stopniu wyższym i najwyższym: sroższy – srogi."],
+  "najsroższy":["„ż” przed -szy w stopniu wyższym i najwyższym: najsroższy – srogi."],
+  "tęższy":["„ż” przed -szy w stopniu wyższym i najwyższym: tęższy – tęgi."],
+  "najtęższy":["„ż” przed -szy w stopniu wyższym i najwyższym: najtęższy – tęgi."],
+  "także":["„ż”, bo partykułę i słówko „że” piszemy zawsze przez „ż”."],
+  "chyba że":["„ż”, bo partykułę i słówko „że” piszemy zawsze przez „ż”."],
+  "jako że":["„ż”, bo partykułę i słówko „że” piszemy zawsze przez „ż”."],
+  "mimo że":["„ż”, bo partykułę i słówko „że” piszemy zawsze przez „ż”."],
+  "tyle że":["„ż”, bo partykułę i słówko „że” piszemy zawsze przez „ż”."],
+  "skoro że":["„ż”, bo partykułę i słówko „że” piszemy zawsze przez „ż”."],
+  "pszczelarz":["„rz”, bo wyrazy z zakończeniem -arz (zawody, osoby, przyrządy) piszemy przez „rz”."],
+  "gżegżółka":["To wyjątek – słowo z „ż” trzeba zapamiętać.", "To wyjątek – słowo z „ż” trzeba zapamiętać."],
+  "nóżka":["„ż”, bo wymienia się na „g”: nóżka – noga."],
+  "książka":["„ż”, bo wymienia się na „g”: książka – księga."],
+  "śnieżny":["„ż”, bo wymienia się na „g”: śnieżny – śnieg."],
+  "brzeżek":["„rz”, bo po spółgłosce „b” piszemy „rz”.", "„ż”, bo wymienia się na „g”: brzeżek – brzeg."],
+  "krążek":["„ż”, bo wymienia się na „g”: krążek – krąg."],
+  "wstążka":["„ż”, bo wymienia się na „g”: wstążka – wstęga."],
+  "dróżka":["„ż”, bo wymienia się na „g”: dróżka – droga."],
+  "rożek":["„ż”, bo wymienia się na „g”: rożek – róg."],
+  "stożek":["„ż”, bo wymienia się na „g”: stożek – stóg."],
+  "pierożek":["„ż”, bo wymienia się na „g”: pierożek – pieróg."],
+  "pieniężny":["„ż”, bo wymienia się na „dz”: pieniężny – pieniądz."],
+  "mosiężny":["„ż”, bo wymienia się na „dz”: mosiężny – mosiądz."],
+  "księżna":["„ż”, bo wymienia się na „dz”: księżna – ksiądz."],
+  "drużyna":["„ż”, bo wymienia się na „h”: drużyna – druh."],
+  "watażka":["„ż”, bo wymienia się na „h”: watażka – wataha."],
+  "każę":["„ż”, bo wymienia się na „z”: każę – kazać."],
+  "wożę":["„ż”, bo wymienia się na „z”: wożę – wozić."],
+  "wiążę":["„ż”, bo wymienia się na „z”: wiążę – wiązać."],
+  "liżę":["„ż”, bo wymienia się na „z”: liżę – lizać."],
+  "mażę":["„ż”, bo wymienia się na „z”: mażę – mazać."],
+  "grożę":["„ż”, bo wymienia się na „z”: grożę – grozić."],
+  "mrożonka":["„ż”, bo wymienia się na „ź”: mrożonka – mroźny."],
+  "łażę":["„ż”, bo wymienia się na „z”: łażę – łazić."],
+  "rażę":["„ż”, bo wymienia się na „z”: rażę – razić."],
+  "niżej":["„ż”, bo wymienia się na „s”: niżej – nisko."],
+  "bliżej":["„ż”, bo wymienia się na „s”: bliżej – blisko."],
+  "wyżej":["„ż”, bo wymienia się na „s”: wyżej – wysoko."],
+  "wężej":["„ż”, bo wymienia się na „s”: wężej – wąsko."],
+  "dłużej":["„ż”, bo wymienia się na „g”: dłużej – długo."],
+  "srożej":["„ż”, bo wymienia się na „g”: srożej – srogo."],
+  "lżej":["„ż”, bo po literze „l” piszemy „ż”."],
+  "ulżyć":["„ż”, bo po literze „l” piszemy „ż”."],
+  "ulżyło":["„ż”, bo po literze „l” piszemy „ż”."],
+  "zelżeć":["„ż”, bo po literze „l” piszemy „ż”."],
+  "zelżało":["„ż”, bo po literze „l” piszemy „ż”."],
+  "małża":["„ż”, bo po literze „ł” piszemy „ż”."],
+  "małżeństwo":["„ż”, bo po literze „ł” piszemy „ż”."],
+  "małżeński":["„ż”, bo po literze „ł” piszemy „ż”."],
+  "małżowina":["„ż”, bo po literze „ł” piszemy „ż”."],
+  "rżeć":["„ż”, bo po literze „r” piszemy „ż”."],
+  "rżenie":["„ż”, bo po literze „r” piszemy „ż”."],
+  "rży":["„ż”, bo po literze „r” piszemy „ż”."],
+  "zarżeć":["„ż”, bo po literze „r” piszemy „ż”."],
+  "zarżał":["„ż”, bo po literze „r” piszemy „ż”."],
+  "oranżada":["„ż”, bo po literze „n” piszemy „ż”."],
+  "oranż":["„ż”, bo po literze „n” piszemy „ż”."],
+  "oranżeria":["„ż”, bo po literze „n” piszemy „ż”."],
+  "rewanż":["„ż”, bo po literze „n” piszemy „ż”."],
+  "rewanżować":["„ż”, bo po literze „n” piszemy „ż”."],
+  "melanż":["„ż”, bo po literze „n” piszemy „ż”."],
+  "branża":["„ż”, bo po literze „n” piszemy „ż”."],
+  "branżowy":["„ż”, bo po literze „n” piszemy „ż”."],
+  "aranżacja":["„ż”, bo po literze „n” piszemy „ż”."],
+  "aranżować":["„ż”, bo po literze „n” piszemy „ż”."],
+  "szantaż":["„ż”, bo rzeczowniki z zakończeniem -aż piszemy przez „ż”."],
+  "szantażować":["„ż”, bo po literze „a” piszemy „ż”."],
+  "garaż":["„ż”, bo rzeczowniki z zakończeniem -aż piszemy przez „ż”."],
+  "bagaż":["„ż”, bo rzeczowniki z zakończeniem -aż piszemy przez „ż”."],
+  "bandaż":["„ż”, bo rzeczowniki z zakończeniem -aż piszemy przez „ż”."],
+  "masaż":["„ż”, bo rzeczowniki z zakończeniem -aż piszemy przez „ż”."],
+  "makijaż":["„ż”, bo rzeczowniki z zakończeniem -aż piszemy przez „ż”."],
+  "tatuaż":["„ż”, bo rzeczowniki z zakończeniem -aż piszemy przez „ż”."],
+  "reportaż":["„ż”, bo rzeczowniki z zakończeniem -aż piszemy przez „ż”."],
+  "montaż":["„ż”, bo rzeczowniki z zakończeniem -aż piszemy przez „ż”."],
+  "demontaż":["„ż”, bo rzeczowniki z zakończeniem -aż piszemy przez „ż”."],
+  "pilotaż":["„ż”, bo rzeczowniki z zakończeniem -aż piszemy przez „ż”."],
+  "instruktaż":["„ż”, bo rzeczowniki z zakończeniem -aż piszemy przez „ż”."],
+  "sondaż":["„ż”, bo rzeczowniki z zakończeniem -aż piszemy przez „ż”."],
+  "wernisaż":["„ż”, bo rzeczowniki z zakończeniem -aż piszemy przez „ż”."],
+  "kolaż":["„ż”, bo rzeczowniki z zakończeniem -aż piszemy przez „ż”."],
+  "pejzaż":["„ż”, bo rzeczowniki z zakończeniem -aż piszemy przez „ż”."],
+  "miraż":["„ż”, bo rzeczowniki z zakończeniem -aż piszemy przez „ż”."],
+  "metraż":["„ż”, bo rzeczowniki z zakończeniem -aż piszemy przez „ż”."],
+  "litraż":["„ż”, bo rzeczowniki z zakończeniem -aż piszemy przez „ż”."],
+  "tonaż":["„ż”, bo rzeczowniki z zakończeniem -aż piszemy przez „ż”."],
+  "wiraż":["„ż”, bo rzeczowniki z zakończeniem -aż piszemy przez „ż”."],
+  "stelaż":["„ż”, bo rzeczowniki z zakończeniem -aż piszemy przez „ż”."],
+  "pasaż":["„ż”, bo rzeczowniki z zakończeniem -aż piszemy przez „ż”."],
+  "sabotaż":["„ż”, bo rzeczowniki z zakończeniem -aż piszemy przez „ż”."],
+  "kamuflaż":["„ż”, bo rzeczowniki z zakończeniem -aż piszemy przez „ż”."],
+  "młodzież":["„ż”, bo rzeczowniki z zakończeniem -eż piszemy przez „ż”."],
+  "odzież":["„ż”, bo rzeczowniki z zakończeniem -eż piszemy przez „ż”."],
+  "kradzież":["„ż”, bo rzeczowniki z zakończeniem -eż piszemy przez „ż”."],
+  "grabież":["„ż”, bo rzeczowniki z zakończeniem -eż piszemy przez „ż”."],
+  "chodźże":["„ż”, bo partykułę -że, która wzmacnia wypowiedź, piszemy przez „ż”."],
+  "cóż":["„ż”, bo tak piszemy słowa „cóż”, „otóż” i „już” (partykuła -ż)."],
+  "otóż":["„ż”, bo tak piszemy słowa „cóż”, „otóż” i „już” (partykuła -ż)."],
+  "już":["„ż”, bo tak piszemy słowa „cóż”, „otóż” i „już” (partykuła -ż)."],
+  "idźże":["„ż”, bo partykułę -że, która wzmacnia wypowiedź, piszemy przez „ż”."],
+  "zróbże":["„ż”, bo partykułę -że, która wzmacnia wypowiedź, piszemy przez „ż”."],
+  "powiedzże":["„ż”, bo partykułę -że, która wzmacnia wypowiedź, piszemy przez „ż”."],
+  "dajże":["„ż”, bo partykułę -że, która wzmacnia wypowiedź, piszemy przez „ż”."],
+  "weźże":["„ż”, bo partykułę -że, która wzmacnia wypowiedź, piszemy przez „ż”."],
+  "siądźże":["„ż”, bo partykułę -że, która wzmacnia wypowiedź, piszemy przez „ż”."],
+  "stańże":["„ż”, bo partykułę -że, która wzmacnia wypowiedź, piszemy przez „ż”."],
+  "patrzże":["„rz”, bo po spółgłosce „t” piszemy „rz”.", "„ż”, bo partykułę -że, która wzmacnia wypowiedź, piszemy przez „ż”."],
+  "słuchajże":["„ż”, bo partykułę -że, która wzmacnia wypowiedź, piszemy przez „ż”."],
+  "przestańże":["„rz”, bo po spółgłosce „p” piszemy „rz”.", "„ż”, bo partykułę -że, która wzmacnia wypowiedź, piszemy przez „ż”."],
+  "uciekajże":["„ż”, bo partykułę -że, która wzmacnia wypowiedź, piszemy przez „ż”."],
+  "wracajże":["„ż”, bo partykułę -że, która wzmacnia wypowiedź, piszemy przez „ż”."],
+  "otwórzże":["„rz”, bo wymienia się na „r”: otwórzże – otwierać.", "„ż”, bo partykułę -że, która wzmacnia wypowiedź, piszemy przez „ż”."],
+  "zamknijże":["„ż”, bo partykułę -że, która wzmacnia wypowiedź, piszemy przez „ż”."],
+  "napiszże":["„ż”, bo partykułę -że, która wzmacnia wypowiedź, piszemy przez „ż”."],
+  "przeczytajże":["„rz”, bo po spółgłosce „p” piszemy „rz”.", "„ż”, bo partykułę -że, która wzmacnia wypowiedź, piszemy przez „ż”."],
+  "pomóżże":["„ż”, bo wymienia się na „g”: pomóżże – pomogę.", "„ż”, bo partykułę -że, która wzmacnia wypowiedź, piszemy przez „ż”."],
+  "zaczekajże":["„ż”, bo partykułę -że, która wzmacnia wypowiedź, piszemy przez „ż”."],
+  "uważajże":["„ż”, bo wymienia się na „g”: uważajże – uwaga.", "„ż”, bo partykułę -że, która wzmacnia wypowiedź, piszemy przez „ż”."],
+  "biegnijże":["„ż”, bo partykułę -że, która wzmacnia wypowiedź, piszemy przez „ż”."],
+  "skoczże":["„ż”, bo partykułę -że, która wzmacnia wypowiedź, piszemy przez „ż”."],
+  "krzyknijże":["„rz”, bo po spółgłosce „k” piszemy „rz”.", "„ż”, bo partykułę -że, która wzmacnia wypowiedź, piszemy przez „ż”."],
+  "zaśpiewajże":["„ż”, bo partykułę -że, która wzmacnia wypowiedź, piszemy przez „ż”."],
+  "zatańczże":["„ż”, bo partykułę -że, która wzmacnia wypowiedź, piszemy przez „ż”."],
+  "przynieśże":["„rz”, bo po spółgłosce „p” piszemy „rz”.", "„ż”, bo partykułę -że, która wzmacnia wypowiedź, piszemy przez „ż”."],
+  "zanieśże":["„ż”, bo partykułę -że, która wzmacnia wypowiedź, piszemy przez „ż”."],
+  "rzeka":["To słowo z „rz” niewymiennym – trzeba je zapamiętać."],
+  "rzepa":["To słowo z „rz” niewymiennym – trzeba je zapamiętać."],
+  "rząd":["To słowo z „rz” niewymiennym – trzeba je zapamiętać."],
+  "rzecz":["To słowo z „rz” niewymiennym – trzeba je zapamiętać."],
+  "rzucać":["To słowo z „rz” niewymiennym – trzeba je zapamiętać."],
+  "rzadki":["To słowo z „rz” niewymiennym – trzeba je zapamiętać."],
+  "orzech":["To słowo z „rz” niewymiennym – trzeba je zapamiętać."],
+  "jarzyna":["To słowo z „rz” niewymiennym – trzeba je zapamiętać."],
+  "zwierzę":["To słowo z „rz” niewymiennym – trzeba je zapamiętać."],
+  "burza":["To słowo z „rz” niewymiennym – trzeba je zapamiętać."],
+  "rzodkiewka":["To słowo z „rz” niewymiennym – trzeba je zapamiętać."],
+  "rzęsa":["To słowo z „rz” niewymiennym – trzeba je zapamiętać."],
+  "rzut":["To słowo z „rz” niewymiennym – trzeba je zapamiętać."],
+  "rzemiosło":["To słowo z „rz” niewymiennym – trzeba je zapamiętać."],
+  "rzeźba":["To słowo z „rz” niewymiennym – trzeba je zapamiętać."],
+  "rzeżucha":["To słowo z „rz” niewymiennym – trzeba je zapamiętać.", "To słowo z „ż” niewymiennym – trzeba je zapamiętać."],
+  "rządy":["To słowo z „rz” niewymiennym – trzeba je zapamiętać."],
+  "korzeń":["To słowo z „rz” niewymiennym – trzeba je zapamiętać."],
+  "kołnierz":["To słowo z „rz” niewymiennym – trzeba je zapamiętać."],
+  "talerz":["To słowo z „rz” niewymiennym – trzeba je zapamiętać."],
+  "kalendarz":["„rz”, bo wymienia się na „r”: kalendarz – kalendarium."],
+  "cmentarz":["„rz”, bo wymienia się na „r”: cmentarz – cmentarny."],
+  "korytarz":["To słowo z „rz” niewymiennym – trzeba je zapamiętać."],
+  "pęcherz":["To słowo z „rz” niewymiennym – trzeba je zapamiętać."],
+  "nietoperz":["To słowo z „rz” niewymiennym – trzeba je zapamiętać."],
+  "pancerz":["„rz”, bo wymienia się na „r”: pancerz – pancerny."],
+  "wierzba":["To słowo z „rz” niewymiennym – trzeba je zapamiętać."],
+  "wierzchołek":["To słowo z „rz” niewymiennym – trzeba je zapamiętać."],
+  "zorza":["To słowo z „rz” niewymiennym – trzeba je zapamiętać."],
+  "wieczerza":["„rz”, bo wymienia się na „r”: wieczerza – wieczór."],
+  "żaba":["To słowo z „ż” niewymiennym – trzeba je zapamiętać."],
+  "żyrafa":["To słowo z „ż” niewymiennym – trzeba je zapamiętać."],
+  "żółw":["To słowo z „ż” niewymiennym – trzeba je zapamiętać."],
+  "żółty":["To słowo z „ż” niewymiennym – trzeba je zapamiętać."],
+  "żagiel":["To słowo z „ż” niewymiennym – trzeba je zapamiętać."],
+  "żart":["To słowo z „ż” niewymiennym – trzeba je zapamiętać."],
+  "jeż":["To słowo z „ż” niewymiennym – trzeba je zapamiętać."],
+  "nóż":["To słowo z „ż” niewymiennym – trzeba je zapamiętać."],
+  "róża":["To słowo z „ż” niewymiennym – trzeba je zapamiętać."],
+  "wieża":["To słowo z „ż” niewymiennym – trzeba je zapamiętać."],
+  "żuk":["To słowo z „ż” niewymiennym – trzeba je zapamiętać."],
+  "żubr":["To słowo z „ż” niewymiennym – trzeba je zapamiętać."],
+  "żołędź":["To słowo z „ż” niewymiennym – trzeba je zapamiętać."],
+  "żołądek":["To słowo z „ż” niewymiennym – trzeba je zapamiętać."],
+  "żebro":["To słowo z „ż” niewymiennym – trzeba je zapamiętać."],
+  "żelazko":["To słowo z „ż” niewymiennym – trzeba je zapamiętać."],
+  "żarówka":["To słowo z „ż” niewymiennym – trzeba je zapamiętać."],
+  "żyto":["To słowo z „ż” niewymiennym – trzeba je zapamiętać."],
+  "życie":["To słowo z „ż” niewymiennym – trzeba je zapamiętać."],
+  "życzenie":["To słowo z „ż” niewymiennym – trzeba je zapamiętać."],
+  "żmija":["To słowo z „ż” niewymiennym – trzeba je zapamiętać."],
+  "żyletka":["To słowo z „ż” niewymiennym – trzeba je zapamiętać."],
+  "żyrandol":["To słowo z „ż” niewymiennym – trzeba je zapamiętać."],
+  "żongler":["To słowo z „ż” niewymiennym – trzeba je zapamiętać."],
+  "żłobek":["To słowo z „ż” niewymiennym – trzeba je zapamiętać."],
+  "żywica":["To słowo z „ż” niewymiennym – trzeba je zapamiętać."],
+  "żar":["To słowo z „ż” niewymiennym – trzeba je zapamiętać."],
+  "żal":["To słowo z „ż” niewymiennym – trzeba je zapamiętać."],
+  "żeton":["To słowo z „ż” niewymiennym – trzeba je zapamiętać."],
+  "żurnal":["To słowo z „ż” niewymiennym – trzeba je zapamiętać."]
+};
+// potyczka „ó” i „u”: klucze to słowa i wyrażenia, wartości to wyjaśnienia kolejnych luk
+const OU_WHY = {
+  "stół":["„ó”, bo wymienia się na „o”: stół – stoły."],
+  "nóż":["„ó”, bo wymienia się na „o”: nóż – noże."],
+  "lód":["„ó”, bo wymienia się na „o”: lód – lody."],
+  "ogród":["„ó”, bo wymienia się na „o”: ogród – ogrody."],
+  "mróz":["„ó”, bo wymienia się na „o”: mróz – mrozy."],
+  "wóz":["„ó”, bo wymienia się na „o”: wóz – wozy."],
+  "miód":["„ó”, bo wymienia się na „o”: miód – miody."],
+  "róg":["„ó”, bo wymienia się na „o”: róg – rogi."],
+  "próg":["„ó”, bo wymienia się na „o”: próg – progi."],
+  "dwór":["„ó”, bo wymienia się na „o”: dwór – dwory."],
+  "wzór":["„ó”, bo wymienia się na „o”: wzór – wzory."],
+  "ból":["„ó”, bo wymienia się na „o”: ból – boleć."],
+  "sól":["„ó”, bo wymienia się na „o”: sól – solić."],
+  "krój":["„ó”, bo wymienia się na „o”: krój – kroić."],
+  "strój":["„ó”, bo wymienia się na „o”: strój – stroić."],
+  "pokój":["„ó”, bo wymienia się na „o”: pokój – pokoje."],
+  "samochód":["„ó”, bo wymienia się na „o”: samochód – samochody."],
+  "naród":["„ó”, bo wymienia się na „o”: naród – narody."],
+  "zawód":["„ó”, bo wymienia się na „o”: zawód – zawody."],
+  "pióro":["„ó”, bo wymienia się na „e”: pióro – pierze."],
+  "siódmy":["„ó”, bo wymienia się na „e”: siódmy – siedem."],
+  "wiózł":["„ó”, bo wymienia się na „e”: wiózł – wiezie."],
+  "niósł":["„ó”, bo wymienia się na „e”: niósł – niesie."],
+  "plótł":["„ó”, bo wymienia się na „e”: plótł – plecie."],
+  "gniótł":["„ó”, bo wymienia się na „e”: gniótł – gniecie."],
+  "wrócić":["„ó”, bo wymienia się na „a”: wrócić – wracać."],
+  "skrócić":["„ó”, bo wymienia się na „a”: skrócić – skracać."],
+  "powtórzyć":["„ó”, bo wymienia się na „a”: powtórzyć – powtarzać."],
+  "odwrócić":["„ó”, bo wymienia się na „a”: odwrócić – odwracać."],
+  "umówić":["„u”, bo na początku wyrazu piszemy „u” (wyjątki to ósmy, ósemka, ów, ówczesny, ówdzie).", "„ó”, bo wymienia się na „a”: umówić – umawiać."],
+  "Kraków":["„ó”, bo w zakończeniu -ów piszemy „ó”."],
+  "Rzeszów":["„ó”, bo w zakończeniu -ów piszemy „ó”."],
+  "Tarnów":["„ó”, bo w zakończeniu -ów piszemy „ó”."],
+  "Chorzów":["„ó”, bo w zakończeniu -ów piszemy „ó”."],
+  "Mikołów":["„ó”, bo w zakończeniu -ów piszemy „ó”."],
+  "Pszów":["„ó”, bo w zakończeniu -ów piszemy „ó”."],
+  "domów":["„ó”, bo w zakończeniu -ów piszemy „ó”."],
+  "kotów":["„ó”, bo w zakończeniu -ów piszemy „ó”."],
+  "psów":["„ó”, bo w zakończeniu -ów piszemy „ó”."],
+  "ołówków":["„ó”, bo wymienia się na „o”: ołówków – ołowiu.", "„ó”, bo w zakończeniu -ów piszemy „ó”."],
+  "zeszytów":["„ó”, bo w zakończeniu -ów piszemy „ó”."],
+  "stolików":["„ó”, bo w zakończeniu -ów piszemy „ó”."],
+  "lasów":["„ó”, bo w zakończeniu -ów piszemy „ó”."],
+  "kwiatów":["„ó”, bo w zakończeniu -ów piszemy „ó”."],
+  "ptaków":["„ó”, bo w zakończeniu -ów piszemy „ó”."],
+  "lodówka":["„ó”, bo w zakończeniu -ówka piszemy „ó”."],
+  "ciężarówka":["„ó”, bo w zakończeniu -ówka piszemy „ó”."],
+  "żarówka":["„ó”, bo w zakończeniu -ówka piszemy „ó”."],
+  "krzyżówka":["„ó”, bo w zakończeniu -ówka piszemy „ó”."],
+  "majówka":["„ó”, bo w zakończeniu -ówka piszemy „ó”."],
+  "wędrówka":["„ó”, bo w zakończeniu -ówka piszemy „ó”."],
+  "pocztówka":["„ó”, bo w zakończeniu -ówka piszemy „ó”."],
+  "stołówka":["„ó”, bo w zakończeniu -ówka piszemy „ó”."],
+  "dachówka":["„ó”, bo w zakończeniu -ówka piszemy „ó”."],
+  "makówka":["„ó”, bo w zakończeniu -ówka piszemy „ó”."],
+  "sznurówka":["To słowo z „u” niewymiennym – trzeba je zapamiętać.", "„ó”, bo w zakończeniu -ówka piszemy „ó”."],
+  "borówka":["„ó”, bo w zakończeniu -ówka piszemy „ó”."],
+  "parówka":["„ó”, bo w zakończeniu -ówka piszemy „ó”."],
+  "Nowakówna":["„ó”, bo w zakończeniu -ówna piszemy „ó”."],
+  "Kowalówna":["„ó”, bo w zakończeniu -ówna piszemy „ó”."],
+  "skuwka":["„u” to wyjątek od zakończenia -ówka: skuwka pochodzi od czasownika „skuć”."],
+  "wsuwka":["„u” to wyjątek od zakończenia -ówka: wsuwka pochodzi od czasownika „wsuwać”."],
+  "zasuwka":["„u” to wyjątek od zakończenia -ówka: zasuwka pochodzi od czasownika „zasuwać”."],
+  "przesuwka":["„u” to wyjątek od zakończenia -ówka: przesuwka pochodzi od czasownika „przesuwać”."],
+  "ósmy":["„ó” na początku to wyjątek do zapamiętania (ósmy, ósemka, ów, ówczesny, ówdzie)."],
+  "ósma":["„ó” na początku to wyjątek do zapamiętania (ósmy, ósemka, ów, ówczesny, ówdzie)."],
+  "ósme":["„ó” na początku to wyjątek do zapamiętania (ósmy, ósemka, ów, ówczesny, ówdzie)."],
+  "ósmego":["„ó” na początku to wyjątek do zapamiętania (ósmy, ósemka, ów, ówczesny, ówdzie)."],
+  "ósmej":["„ó” na początku to wyjątek do zapamiętania (ósmy, ósemka, ów, ówczesny, ówdzie)."],
+  "ósmym":["„ó” na początku to wyjątek do zapamiętania (ósmy, ósemka, ów, ówczesny, ówdzie)."],
+  "ósmą":["„ó” na początku to wyjątek do zapamiętania (ósmy, ósemka, ów, ówczesny, ówdzie)."],
+  "ósmoklasista":["„ó” na początku to wyjątek do zapamiętania (ósmy, ósemka, ów, ówczesny, ówdzie)."],
+  "ósmoklasistka":["„ó” na początku to wyjątek do zapamiętania (ósmy, ósemka, ów, ówczesny, ówdzie)."],
+  "ósemka":["„ó” na początku to wyjątek do zapamiętania (ósmy, ósemka, ów, ówczesny, ówdzie)."],
+  "ósemki":["„ó” na początku to wyjątek do zapamiętania (ósmy, ósemka, ów, ówczesny, ówdzie)."],
+  "ósemkę":["„ó” na początku to wyjątek do zapamiętania (ósmy, ósemka, ów, ówczesny, ówdzie)."],
+  "ósemce":["„ó” na początku to wyjątek do zapamiętania (ósmy, ósemka, ów, ówczesny, ówdzie)."],
+  "ósemką":["„ó” na początku to wyjątek do zapamiętania (ósmy, ósemka, ów, ówczesny, ówdzie)."],
+  "ósemkowy":["„ó” na początku to wyjątek do zapamiętania (ósmy, ósemka, ów, ówczesny, ówdzie)."],
+  "ów":["„ó” na początku to wyjątek do zapamiętania (ósmy, ósemka, ów, ówczesny, ówdzie)."],
+  "ówczesny":["„ó” na początku to wyjątek do zapamiętania (ósmy, ósemka, ów, ówczesny, ówdzie)."],
+  "ówczesna":["„ó” na początku to wyjątek do zapamiętania (ósmy, ósemka, ów, ówczesny, ówdzie)."],
+  "ówczesne":["„ó” na początku to wyjątek do zapamiętania (ósmy, ósemka, ów, ówczesny, ówdzie)."],
+  "ówdzie":["„ó” na początku to wyjątek do zapamiętania (ósmy, ósemka, ów, ówczesny, ówdzie)."],
+  "domu":["„u”, bo na końcu wyrazu zawsze piszemy „u”."],
+  "kotu":["„u”, bo na końcu wyrazu zawsze piszemy „u”."],
+  "stołu":["„u”, bo na końcu wyrazu zawsze piszemy „u”."],
+  "psu":["„u”, bo na końcu wyrazu zawsze piszemy „u”."],
+  "znowu":["„u”, bo na końcu wyrazu zawsze piszemy „u”."],
+  "pomalutku":["„u”, bo w zakończeniu -utki piszemy „u”.", "„u”, bo na końcu wyrazu zawsze piszemy „u”."],
+  "po cichu":["„u”, bo na końcu wyrazu zawsze piszemy „u”."],
+  "w parku":["„u”, bo na końcu wyrazu zawsze piszemy „u”."],
+  "w pociągu":["„u”, bo na końcu wyrazu zawsze piszemy „u”."],
+  "w autobusie":["„u”, bo w zakończeniu -us piszemy „u”."],
+  "na dachu":["„u”, bo na końcu wyrazu zawsze piszemy „u”."],
+  "na brzegu":["„u”, bo na końcu wyrazu zawsze piszemy „u”."],
+  "bez cukru":["To słowo z „u” niewymiennym – trzeba je zapamiętać.", "„u”, bo na końcu wyrazu zawsze piszemy „u”."],
+  "bez sensu":["„u”, bo na końcu wyrazu zawsze piszemy „u”."],
+  "do roku":["„u”, bo na końcu wyrazu zawsze piszemy „u”."],
+  "od razu":["„u”, bo na końcu wyrazu zawsze piszemy „u”."],
+  "po prostu":["„u”, bo na końcu wyrazu zawsze piszemy „u”."],
+  "na boku":["„u”, bo na końcu wyrazu zawsze piszemy „u”."],
+  "na końcu":["„u”, bo na końcu wyrazu zawsze piszemy „u”."],
+  "w środku":["„u”, bo na końcu wyrazu zawsze piszemy „u”."],
+  "w porządku":["„u”, bo na końcu wyrazu zawsze piszemy „u”."],
+  "na dworzu":["„u”, bo na końcu wyrazu zawsze piszemy „u”."],
+  "bratu":["„u”, bo na końcu wyrazu zawsze piszemy „u”."],
+  "dziadku":["„u”, bo na końcu wyrazu zawsze piszemy „u”."],
+  "wujku":["To słowo z „u” niewymiennym – trzeba je zapamiętać.", "„u”, bo na końcu wyrazu zawsze piszemy „u”."],
+  "synu":["„u”, bo na końcu wyrazu zawsze piszemy „u”."],
+  "tłoku":["„u”, bo na końcu wyrazu zawsze piszemy „u”."],
+  "smaku":["„u”, bo na końcu wyrazu zawsze piszemy „u”."],
+  "ulica":["„u”, bo na początku wyrazu piszemy „u” (wyjątki to ósmy, ósemka, ów, ówczesny, ówdzie)."],
+  "ucho":["„u”, bo na początku wyrazu piszemy „u” (wyjątki to ósmy, ósemka, ów, ówczesny, ówdzie)."],
+  "uczeń":["„u”, bo na początku wyrazu piszemy „u” (wyjątki to ósmy, ósemka, ów, ówczesny, ówdzie)."],
+  "urodziny":["„u”, bo na początku wyrazu piszemy „u” (wyjątki to ósmy, ósemka, ów, ówczesny, ówdzie)."],
+  "uśmiech":["„u”, bo na początku wyrazu piszemy „u” (wyjątki to ósmy, ósemka, ów, ówczesny, ówdzie)."],
+  "ul":["„u”, bo na początku wyrazu piszemy „u” (wyjątki to ósmy, ósemka, ów, ówczesny, ówdzie)."],
+  "ulewa":["„u”, bo na początku wyrazu piszemy „u” (wyjątki to ósmy, ósemka, ów, ówczesny, ówdzie)."],
+  "ubranie":["„u”, bo na początku wyrazu piszemy „u” (wyjątki to ósmy, ósemka, ów, ówczesny, ówdzie)."],
+  "uczucie":["„u”, bo na początku wyrazu piszemy „u” (wyjątki to ósmy, ósemka, ów, ówczesny, ówdzie).", "To słowo z „u” niewymiennym – trzeba je zapamiętać."],
+  "uczta":["„u”, bo na początku wyrazu piszemy „u” (wyjątki to ósmy, ósemka, ów, ówczesny, ówdzie)."],
+  "udko":["„u”, bo na początku wyrazu piszemy „u” (wyjątki to ósmy, ósemka, ów, ówczesny, ówdzie)."],
+  "udo":["„u”, bo na początku wyrazu piszemy „u” (wyjątki to ósmy, ósemka, ów, ówczesny, ówdzie)."],
+  "uliczka":["„u”, bo na początku wyrazu piszemy „u” (wyjątki to ósmy, ósemka, ów, ówczesny, ówdzie)."],
+  "ułamek":["„u”, bo na początku wyrazu piszemy „u” (wyjątki to ósmy, ósemka, ów, ówczesny, ówdzie)."],
+  "ułan":["„u”, bo na początku wyrazu piszemy „u” (wyjątki to ósmy, ósemka, ów, ówczesny, ówdzie)."],
+  "umysł":["„u”, bo na początku wyrazu piszemy „u” (wyjątki to ósmy, ósemka, ów, ówczesny, ówdzie)."],
+  "umowa":["„u”, bo na początku wyrazu piszemy „u” (wyjątki to ósmy, ósemka, ów, ówczesny, ówdzie)."],
+  "unia":["„u”, bo na początku wyrazu piszemy „u” (wyjątki to ósmy, ósemka, ów, ówczesny, ówdzie)."],
+  "upał":["„u”, bo na początku wyrazu piszemy „u” (wyjątki to ósmy, ósemka, ów, ówczesny, ówdzie)."],
+  "upominek":["„u”, bo na początku wyrazu piszemy „u” (wyjątki to ósmy, ósemka, ów, ówczesny, ówdzie)."],
+  "urok":["„u”, bo na początku wyrazu piszemy „u” (wyjątki to ósmy, ósemka, ów, ówczesny, ówdzie)."],
+  "urlop":["„u”, bo na początku wyrazu piszemy „u” (wyjątki to ósmy, ósemka, ów, ówczesny, ówdzie)."],
+  "urwisko":["„u”, bo na początku wyrazu piszemy „u” (wyjątki to ósmy, ósemka, ów, ówczesny, ówdzie)."],
+  "urząd":["„u”, bo na początku wyrazu piszemy „u” (wyjątki to ósmy, ósemka, ów, ówczesny, ówdzie)."],
+  "usługa":["„u”, bo na początku wyrazu piszemy „u” (wyjątki to ósmy, ósemka, ów, ówczesny, ówdzie).", "To słowo z „u” niewymiennym – trzeba je zapamiętać."],
+  "usta":["„u”, bo na początku wyrazu piszemy „u” (wyjątki to ósmy, ósemka, ów, ówczesny, ówdzie)."],
+  "ustawienie":["„u”, bo na początku wyrazu piszemy „u” (wyjątki to ósmy, ósemka, ów, ówczesny, ówdzie)."],
+  "utwór":["„u”, bo na początku wyrazu piszemy „u” (wyjątki to ósmy, ósemka, ów, ówczesny, ówdzie).", "„ó”, bo wymienia się na „o”: utwór – utworu, tworzyć."],
+  "uwaga":["„u”, bo na początku wyrazu piszemy „u” (wyjątki to ósmy, ósemka, ów, ówczesny, ówdzie)."],
+  "uzdrowisko":["„u”, bo na początku wyrazu piszemy „u” (wyjątki to ósmy, ósemka, ów, ówczesny, ówdzie)."],
+  "maluj":["„u”, bo w zakończeniu czasownika -uj piszemy „u”."],
+  "rysuj":["„u”, bo w zakończeniu czasownika -uj piszemy „u”."],
+  "buduj":["To słowo z „u” niewymiennym – trzeba je zapamiętać.", "„u”, bo w zakończeniu czasownika -uj piszemy „u”."],
+  "gotuj":["„u”, bo w zakończeniu czasownika -uj piszemy „u”."],
+  "pracuj":["„u”, bo w zakończeniu czasownika -uj piszemy „u”."],
+  "spaceruj":["„u”, bo w zakończeniu czasownika -uj piszemy „u”."],
+  "wędruj":["„u”, bo w zakończeniu czasownika -uj piszemy „u”."],
+  "rysuje":["„u”, bo w zakończeniu czasownika -uje piszemy „u”."],
+  "maluje":["„u”, bo w zakończeniu czasownika -uje piszemy „u”."],
+  "gotuje":["„u”, bo w zakończeniu czasownika -uje piszemy „u”."],
+  "buduje":["To słowo z „u” niewymiennym – trzeba je zapamiętać.", "„u”, bo w zakończeniu czasownika -uje piszemy „u”."],
+  "dziękuje":["„u”, bo w zakończeniu czasownika -uje piszemy „u”."],
+  "kupuje":["To słowo z „u” niewymiennym – trzeba je zapamiętać.", "„u”, bo w zakończeniu czasownika -uje piszemy „u”."],
+  "pilnuje":["„u”, bo w zakończeniu czasownika -uje piszemy „u”."],
+  "ratuje":["„u”, bo w zakończeniu czasownika -uje piszemy „u”."],
+  "gotujesz":["„u”, bo w zakończeniu czasownika -ujesz piszemy „u”."],
+  "malujesz":["„u”, bo w zakończeniu czasownika -ujesz piszemy „u”."],
+  "rysujesz":["„u”, bo w zakończeniu czasownika -ujesz piszemy „u”."],
+  "pracujesz":["„u”, bo w zakończeniu czasownika -ujesz piszemy „u”."],
+  "żartujesz":["„u”, bo w zakończeniu czasownika -ujesz piszemy „u”."],
+  "szanujesz":["„u”, bo w zakończeniu czasownika -ujesz piszemy „u”."],
+  "budujemy":["To słowo z „u” niewymiennym – trzeba je zapamiętać.", "„u”, bo w zakończeniu czasownika -ujemy piszemy „u”."],
+  "dziękujemy":["„u”, bo w zakończeniu czasownika -ujemy piszemy „u”."],
+  "kupujemy":["To słowo z „u” niewymiennym – trzeba je zapamiętać.", "„u”, bo w zakończeniu czasownika -ujemy piszemy „u”."],
+  "pilnujemy":["„u”, bo w zakończeniu czasownika -ujemy piszemy „u”."],
+  "ratujemy":["„u”, bo w zakończeniu czasownika -ujemy piszemy „u”."],
+  "planujemy":["„u”, bo w zakończeniu czasownika -ujemy piszemy „u”."],
+  "świętujemy":["„u”, bo w zakończeniu czasownika -ujemy piszemy „u”."],
+  "podróżujemy":["To słowo z „ó” niewymiennym – trzeba je zapamiętać.", "„u”, bo w zakończeniu czasownika -ujemy piszemy „u”."],
+  "obserwujemy":["„u”, bo w zakończeniu czasownika -ujemy piszemy „u”."],
+  "opiekun":["„u”, bo w zakończeniu -un piszemy „u”."],
+  "zwiastun":["„u”, bo w zakończeniu -un piszemy „u”."],
+  "piorun":["„u”, bo w zakończeniu -un piszemy „u”."],
+  "biegun":["„u”, bo w zakończeniu -un piszemy „u”."],
+  "rysunek":["„u”, bo w zakończeniu -unek piszemy „u”."],
+  "rachunek":["„u”, bo w zakończeniu -unek piszemy „u”."],
+  "kierunek":["„u”, bo w zakończeniu -unek piszemy „u”."],
+  "ładunek":["„u”, bo w zakończeniu -unek piszemy „u”."],
+  "podarunek":["„u”, bo w zakończeniu -unek piszemy „u”."],
+  "poczęstunek":["„u”, bo w zakończeniu -unek piszemy „u”."],
+  "kaktus":["„u”, bo w zakończeniu -us piszemy „u”."],
+  "autobus":["„u”, bo w zakończeniu -us piszemy „u”."],
+  "krokus":["„u”, bo w zakończeniu -us piszemy „u”."],
+  "globus":["„u”, bo w zakończeniu -us piszemy „u”."],
+  "turnus":["„u”, bo w zakończeniu -us piszemy „u”.", "To słowo z „u” niewymiennym – trzeba je zapamiętać."],
+  "kapelusz":["„u”, bo w zakończeniu -usz piszemy „u”."],
+  "arkusz":["„u”, bo w zakończeniu -usz piszemy „u”."],
+  "geniusz":["„u”, bo w zakończeniu -usz piszemy „u”."],
+  "maluch":["„u”, bo w zakończeniu -uch piszemy „u”."],
+  "leniuch":["„u”, bo w zakończeniu -uch piszemy „u”."],
+  "kożuch":["„u”, bo w zakończeniu -uch piszemy „u”."],
+  "łańcuch":["„u”, bo w zakończeniu -uch piszemy „u”."],
+  "malutki":["„u”, bo w zakończeniu -utki piszemy „u”."],
+  "cichutki":["„u”, bo w zakończeniu -utki piszemy „u”."],
+  "bielutki":["„u”, bo w zakończeniu -utki piszemy „u”."],
+  "leciutki":["„u”, bo w zakończeniu -utki piszemy „u”."],
+  "cieplusieńki":["„u”, bo w zakończeniu -usieńki piszemy „u”."],
+  "malusieńki":["„u”, bo w zakończeniu -usieńki piszemy „u”."],
+  "milusieńki":["„u”, bo w zakończeniu -usieńki piszemy „u”."],
+  "bielusieńki":["„u”, bo w zakończeniu -usieńki piszemy „u”."],
+  "góra":["To słowo z „ó” niewymiennym – trzeba je zapamiętać."],
+  "król":["To słowo z „ó” niewymiennym – trzeba je zapamiętać."],
+  "królik":["To słowo z „ó” niewymiennym – trzeba je zapamiętać."],
+  "żółw":["To słowo z „ó” niewymiennym – trzeba je zapamiętać."],
+  "żółty":["To słowo z „ó” niewymiennym – trzeba je zapamiętać."],
+  "róża":["To słowo z „ó” niewymiennym – trzeba je zapamiętać."],
+  "ogórek":["To słowo z „ó” niewymiennym – trzeba je zapamiętać."],
+  "jaskółka":["To słowo z „ó” niewymiennym – trzeba je zapamiętać."],
+  "późno":["To słowo z „ó” niewymiennym – trzeba je zapamiętać."],
+  "wiewiórka":["To słowo z „ó” niewymiennym – trzeba je zapamiętać."],
+  "córka":["To słowo z „ó” niewymiennym – trzeba je zapamiętać."],
+  "źródło":["To słowo z „ó” niewymiennym – trzeba je zapamiętać."],
+  "płótno":["To słowo z „ó” niewymiennym – trzeba je zapamiętać."],
+  "próba":["To słowo z „ó” niewymiennym – trzeba je zapamiętać."],
+  "próżnia":["To słowo z „ó” niewymiennym – trzeba je zapamiętać."],
+  "stróż":["To słowo z „ó” niewymiennym – trzeba je zapamiętać."],
+  "tchórz":["To słowo z „ó” niewymiennym – trzeba je zapamiętać."],
+  "wróżka":["To słowo z „ó” niewymiennym – trzeba je zapamiętać."],
+  "wróżba":["To słowo z „ó” niewymiennym – trzeba je zapamiętać."],
+  "równy":["To słowo z „ó” niewymiennym – trzeba je zapamiętać."],
+  "różny":["To słowo z „ó” niewymiennym – trzeba je zapamiętać."],
+  "ogólny":["To słowo z „ó” niewymiennym – trzeba je zapamiętać."],
+  "szczegół":["To słowo z „ó” niewymiennym – trzeba je zapamiętać."],
+  "spółka":["To słowo z „ó” niewymiennym – trzeba je zapamiętać."],
+  "włóczka":["To słowo z „ó” niewymiennym – trzeba je zapamiętać."],
+  "włóczęga":["To słowo z „ó” niewymiennym – trzeba je zapamiętać."],
+  "czółno":["To słowo z „ó” niewymiennym – trzeba je zapamiętać."],
+  "żłób":["„ó”, bo wymienia się na „o”: żłób – żłobek."],
+  "kłótnia":["To słowo z „ó” niewymiennym – trzeba je zapamiętać."],
+  "mózg":["To słowo z „ó” niewymiennym – trzeba je zapamiętać."],
+  "kura":["To słowo z „u” niewymiennym – trzeba je zapamiętać."],
+  "kuchnia":["To słowo z „u” niewymiennym – trzeba je zapamiętać."],
+  "kubek":["To słowo z „u” niewymiennym – trzeba je zapamiętać."],
+  "chmura":["To słowo z „u” niewymiennym – trzeba je zapamiętać."],
+  "but":["To słowo z „u” niewymiennym – trzeba je zapamiętać."],
+  "burza":["To słowo z „u” niewymiennym – trzeba je zapamiętać."],
+  "dziura":["To słowo z „u” niewymiennym – trzeba je zapamiętać."],
+  "kciuk":["To słowo z „u” niewymiennym – trzeba je zapamiętać."],
+  "pudełko":["To słowo z „u” niewymiennym – trzeba je zapamiętać."],
+  "lustro":["To słowo z „u” niewymiennym – trzeba je zapamiętać."],
+  "sukienka":["To słowo z „u” niewymiennym – trzeba je zapamiętać."],
+  "kukułka":["To słowo z „u” niewymiennym – trzeba je zapamiętać.", "To słowo z „u” niewymiennym – trzeba je zapamiętać."],
+  "borsuk":["To słowo z „u” niewymiennym – trzeba je zapamiętać."],
+  "żubr":["To słowo z „u” niewymiennym – trzeba je zapamiętać."],
+  "kangur":["To słowo z „u” niewymiennym – trzeba je zapamiętać."],
+  "struś":["To słowo z „u” niewymiennym – trzeba je zapamiętać."],
+  "kogut":["To słowo z „u” niewymiennym – trzeba je zapamiętać."],
+  "puszka":["To słowo z „u” niewymiennym – trzeba je zapamiętać."],
+  "poduszka":["To słowo z „u” niewymiennym – trzeba je zapamiętać."],
+  "brzuch":["To słowo z „u” niewymiennym – trzeba je zapamiętać."],
+  "bruzda":["To słowo z „u” niewymiennym – trzeba je zapamiętać."],
+  "gruz":["To słowo z „u” niewymiennym – trzeba je zapamiętać."],
+  "guzik":["To słowo z „u” niewymiennym – trzeba je zapamiętać."],
+  "hulać":["To słowo z „u” niewymiennym – trzeba je zapamiętać."],
+  "juta":["To słowo z „u” niewymiennym – trzeba je zapamiętać."],
+  "kluska":["To słowo z „u” niewymiennym – trzeba je zapamiętać."],
+  "kula":["To słowo z „u” niewymiennym – trzeba je zapamiętać."],
+  "kultura":["To słowo z „u” niewymiennym – trzeba je zapamiętać.", "To słowo z „u” niewymiennym – trzeba je zapamiętać."],
+  "mundur":["To słowo z „u” niewymiennym – trzeba je zapamiętać.", "To słowo z „u” niewymiennym – trzeba je zapamiętać."],
+  "nuta":["To słowo z „u” niewymiennym – trzeba je zapamiętać."]
+};
+const isDuel = () => op === "duel" || op === "ou" || op === "chh" || op === "caps" || op === "mix";
+// "au" i "eu" nie są lukami (np. "autobus")
+function drawOU(){
+  return shuffle(Object.keys(OU_WHY)).slice(0, count).map(word => {
+    const parts = word.split(/(ó|(?<![ae])u)/);
+    const texts = parts.filter((_, i) => i % 2 === 0), letters = parts.filter((_, i) => i % 2 === 1);
+    return [letters.join("|"), letters.map(() => ["ó", "u"]), [texts, word === "lód" ? "zamarznięta woda" : ""]];
+  });
+}
+// potyczka „ch” i „h”
+const CH_WHY = {
+  "mucha":["„ch”, bo wymienia się na „sz”: mucha – muszka."],
+  "ucho":["„ch”, bo wymienia się na „sz”: ucho – uszko."],
+  "suchy":["„ch”, bo wymienia się na „sz”: suchy – susza."],
+  "cichy":["„ch”, bo wymienia się na „sz”: cichy – cisza."],
+  "duch":["„ch”, bo wymienia się na „sz”: duch – dusza. Stoi też na końcu wyrazu."],
+  "śmiech":["„ch”, bo wymienia się na „sz”: śmiech – śmieszny. Stoi też na końcu wyrazu."],
+  "dach":["„ch”, bo wymienia się na „sz”: dach – daszek. Stoi też na końcu wyrazu."],
+  "orzech":["„ch”, bo wymienia się na „sz”: orzech – orzeszek. Stoi też na końcu wyrazu."],
+  "brzuch":["„ch”, bo wymienia się na „sz”: brzuch – brzuszek. Stoi też na końcu wyrazu."],
+  "kielich":["„ch”, bo wymienia się na „sz”: kielich – kieliszek. Stoi też na końcu wyrazu."],
+  "fartuch":["„ch”, bo wymienia się na „sz”: fartuch – fartuszek. Stoi też na końcu wyrazu."],
+  "kożuch":["„ch”, bo wymienia się na „sz”: kożuch – kożuszek. Stoi też na końcu wyrazu."],
+  "łańcuch":["„ch”, bo wymienia się na „sz”: łańcuch – łańcuszek. Stoi też na końcu wyrazu."],
+  "okruch":["„ch”, bo wymienia się na „sz”: okruch – okruszek. Stoi też na końcu wyrazu."],
+  "puch":["„ch”, bo wymienia się na „sz”: puch – puszek. Stoi też na końcu wyrazu."],
+  "ruch":["„ch”, bo wymienia się na „sz”: ruch – ruszać. Stoi też na końcu wyrazu."],
+  "głuchy":["„ch”, bo wymienia się na „sz”: głuchy – głusza."],
+  "kruchy":["„ch”, bo wymienia się na „sz”: kruchy – kruszyć."],
+  "pycha":["„ch”, bo wymienia się na „sz”: pycha – pyszny."],
+  "pielucha":["„ch”, bo wymienia się na „sz”: pielucha – pieluszka."],
+  "poducha":["„ch”, bo wymienia się na „sz”: poducha – poduszka."],
+  "ropucha":["„ch”, bo wymienia się na „sz”: ropucha – ropuszka."],
+  "rzeżucha":["„ch”, bo wymienia się na „sz”: rzeżucha – rzeżuszka."],
+  "starucha":["„ch”, bo wymienia się na „sz”: starucha – staruszka."],
+  "blacha":["„ch”, bo wymienia się na „sz”: blacha – blaszka."],
+  "strach":["„ch”, bo wymienia się na „sz”: strach – straszyć. Stoi też na końcu wyrazu."],
+  "uciecha":["„ch”, bo wymienia się na „sz”: uciecha – cieszyć."],
+  "schody":["„ch”, bo po literze „s” piszemy „ch”."],
+  "schodek":["„ch”, bo po literze „s” piszemy „ch”."],
+  "schodowy":["„ch”, bo po literze „s” piszemy „ch”."],
+  "schron":["„ch”, bo po literze „s” piszemy „ch”."],
+  "schronisko":["„ch”, bo po literze „s” piszemy „ch”."],
+  "schronienie":["„ch”, bo po literze „s” piszemy „ch”."],
+  "schować":["„ch”, bo po literze „s” piszemy „ch”."],
+  "schowek":["„ch”, bo po literze „s” piszemy „ch”."],
+  "wschód":["„ch”, bo po literze „s” piszemy „ch”."],
+  "wschodni":["„ch”, bo po literze „s” piszemy „ch”."],
+  "wschodzić":["„ch”, bo po literze „s” piszemy „ch”."],
+  "schnąć":["„ch”, bo po literze „s” piszemy „ch”."],
+  "wyschnąć":["„ch”, bo po literze „s” piszemy „ch”."],
+  "uschnąć":["„ch”, bo po literze „s” piszemy „ch”."],
+  "zeschnąć":["„ch”, bo po literze „s” piszemy „ch”."],
+  "przeschnąć":["„ch”, bo po literze „s” piszemy „ch”."],
+  "schludny":["„ch”, bo po literze „s” piszemy „ch”."],
+  "schludnie":["„ch”, bo po literze „s” piszemy „ch”."],
+  "schludność":["„ch”, bo po literze „s” piszemy „ch”."],
+  "schemat":["„ch”, bo po literze „s” piszemy „ch”."],
+  "schematyczny":["„ch”, bo po literze „s” piszemy „ch”."],
+  "schizma":["„ch”, bo po literze „s” piszemy „ch”."],
+  "schorzenie":["„ch”, bo po literze „s” piszemy „ch”."],
+  "schorowany":["„ch”, bo po literze „s” piszemy „ch”."],
+  "schylać":["„ch”, bo po literze „s” piszemy „ch”."],
+  "schylić":["„ch”, bo po literze „s” piszemy „ch”."],
+  "schwytać":["„ch”, bo po literze „s” piszemy „ch”."],
+  "schrupać":["„ch”, bo po literze „s” piszemy „ch”."],
+  "schłodzić":["„ch”, bo po literze „s” piszemy „ch”."],
+  "schudnąć":["„ch”, bo po literze „s” piszemy „ch”."],
+  "groch":["„ch”, bo na końcu wyrazu piszemy „ch” (wyjątki to m.in. „druh” i „Allah”)."],
+  "uśmiech":["„ch”, bo na końcu wyrazu piszemy „ch” (wyjątki to m.in. „druh” i „Allah”)."],
+  "mech":["„ch”, bo na końcu wyrazu piszemy „ch” (wyjątki to m.in. „druh” i „Allah”)."],
+  "piach":["„ch”, bo na końcu wyrazu piszemy „ch” (wyjątki to m.in. „druh” i „Allah”)."],
+  "słuch":["„ch”, bo na końcu wyrazu piszemy „ch” (wyjątki to m.in. „druh” i „Allah”)."],
+  "węch":["„ch”, bo na końcu wyrazu piszemy „ch” (wyjątki to m.in. „druh” i „Allah”)."],
+  "oddech":["„ch”, bo na końcu wyrazu piszemy „ch” (wyjątki to m.in. „druh” i „Allah”)."],
+  "pośpiech":["„ch”, bo na końcu wyrazu piszemy „ch” (wyjątki to m.in. „druh” i „Allah”)."],
+  "grzech":["„ch”, bo na końcu wyrazu piszemy „ch” (wyjątki to m.in. „druh” i „Allah”)."],
+  "pech":["„ch”, bo na końcu wyrazu piszemy „ch” (wyjątki to m.in. „druh” i „Allah”)."],
+  "szach":["„ch”, bo na końcu wyrazu piszemy „ch” (wyjątki to m.in. „druh” i „Allah”)."],
+  "gmach":["„ch”, bo na końcu wyrazu piszemy „ch” (wyjątki to m.in. „druh” i „Allah”)."],
+  "zamach":["„ch”, bo na końcu wyrazu piszemy „ch” (wyjątki to m.in. „druh” i „Allah”)."],
+  "rozmach":["„ch”, bo na końcu wyrazu piszemy „ch” (wyjątki to m.in. „druh” i „Allah”)."],
+  "zapach":["„ch”, bo na końcu wyrazu piszemy „ch” (wyjątki to m.in. „druh” i „Allah”)."],
+  "przepych":["„ch”, bo na końcu wyrazu piszemy „ch” (wyjątki to m.in. „druh” i „Allah”)."],
+  "wybuch":["„ch”, bo na końcu wyrazu piszemy „ch” (wyjątki to m.in. „druh” i „Allah”)."],
+  "wierzch":["„ch”, bo na końcu wyrazu piszemy „ch” (wyjątki to m.in. „druh” i „Allah”)."],
+  "wahać się":["„h”, bo wymienia się na „g”: wahać się – waga."],
+  "wahanie":["„h”, bo wymienia się na „g”: wahanie – waga."],
+  "wahliwy":["„h”, bo wymienia się na „g”: wahliwy – waga."],
+  "wahadło":["„h”, bo wymienia się na „g”: wahadło – waga."],
+  "wahadłowy":["„h”, bo wymienia się na „g”: wahadłowy – waga."],
+  "wahadełko":["„h”, bo wymienia się na „g”: wahadełko – waga."],
+  "zawahać się":["„h”, bo wymienia się na „g”: zawahać się – waga."],
+  "druh":["„h”, bo wymienia się na „ż”: druh – drużyna."],
+  "druhna":["„h”, bo wymienia się na „ż”: druhna – drużyna."],
+  "druhowie":["„h”, bo wymienia się na „ż”: druhowie – drużyna."],
+  "druhem":["„h”, bo wymienia się na „ż”: druhem – drużyna."],
+  "druhowi":["„h”, bo wymienia się na „ż”: druhowi – drużyna."],
+  "wataha":["„h”, bo wymienia się na „ż”: wataha – watażka."],
+  "watahy":["„h”, bo wymienia się na „ż”: watahy – watażka."],
+  "watahą":["„h”, bo wymienia się na „ż”: watahą – watażka."],
+  "błahy":["„h”, bo wymienia się na „z”: błahy – błazen."],
+  "błaha":["„h”, bo wymienia się na „z”: błaha – błazen."],
+  "błahe":["„h”, bo wymienia się na „z”: błahe – błazen."],
+  "błaho":["„h”, bo wymienia się na „z”: błaho – błazen."],
+  "błahość":["„h”, bo wymienia się na „z”: błahość – błazen."],
+  "błahostka":["„h”, bo wymienia się na „z”: błahostka – błazen."],
+  "błahostki":["„h”, bo wymienia się na „z”: błahostki – błazen."],
+  "błahostkę":["„h”, bo wymienia się na „z”: błahostkę – błazen."],
+  "błahostek":["„h”, bo wymienia się na „z”: błahostek – błazen."],
+  "błahym":["„h”, bo wymienia się na „z”: błahym – błazen."],
+  "błahych":["„h”, bo wymienia się na „z”: błahych – błazen.", "„ch”, bo na końcu wyrazu piszemy „ch” (wyjątki to m.in. „druh” i „Allah”)."],
+  "błahymi":["„h”, bo wymienia się na „z”: błahymi – błazen."],
+  "błahą":["„h”, bo wymienia się na „z”: błahą – błazen."],
+  "błahszy":["„h”, bo wymienia się na „z”: błahszy – błazen."],
+  "hipermarket":["„h”, bo to wyraz obcego pochodzenia z cząstką hiper-"],
+  "hiperbola":["„h”, bo to wyraz obcego pochodzenia z cząstką hiper-"],
+  "hiperaktywny":["„h”, bo to wyraz obcego pochodzenia z cząstką hiper-"],
+  "hipertekst":["„h”, bo to wyraz obcego pochodzenia z cząstką hiper-"],
+  "hiperłącze":["„h”, bo to wyraz obcego pochodzenia z cząstką hiper-"],
+  "hipopotam":["„h”, bo to wyraz obcego pochodzenia z cząstką hipo-"],
+  "hipoteza":["„h”, bo to wyraz obcego pochodzenia z cząstką hipo-"],
+  "hipoteka":["„h”, bo to wyraz obcego pochodzenia z cząstką hipo-"],
+  "hipotermia":["„h”, bo to wyraz obcego pochodzenia z cząstką hipo-"],
+  "hipodrom":["„h”, bo to wyraz obcego pochodzenia z cząstką hipo-"],
+  "hektar":["„h”, bo to wyraz obcego pochodzenia z cząstką hekt-"],
+  "hektolitr":["„h”, bo to wyraz obcego pochodzenia z cząstką hekt-"],
+  "hektogram":["„h”, bo to wyraz obcego pochodzenia z cząstką hekt-"],
+  "hektometr":["„h”, bo to wyraz obcego pochodzenia z cząstką hekt-"],
+  "heksametr":["„h”, bo to wyraz obcego pochodzenia z cząstką heks-"],
+  "hemisfera":["„h”, bo to wyraz obcego pochodzenia z cząstką hemi-"],
+  "hemoglobina":["„h”, bo to wyraz obcego pochodzenia z cząstką hemo-"],
+  "hemofilia":["„h”, bo to wyraz obcego pochodzenia z cząstką hemo-"],
+  "hydroelektrownia":["„h”, bo to wyraz obcego pochodzenia z cząstką hydr-"],
+  "hydrologia":["„h”, bo to wyraz obcego pochodzenia z cząstką hydr-"],
+  "hydroplan":["„h”, bo to wyraz obcego pochodzenia z cząstką hydr-"],
+  "hydrosfera":["„h”, bo to wyraz obcego pochodzenia z cząstką hydr-"],
+  "hydrozagadka":["„h”, bo to wyraz obcego pochodzenia z cząstką hydr-"],
+  "hydrant":["„h”, bo to wyraz obcego pochodzenia z cząstką hydr-"],
+  "heliotrop":["„h”, bo to wyraz obcego pochodzenia z cząstką helio-"],
+  "heliocentryzm":["„h”, bo to wyraz obcego pochodzenia z cząstką helio-"],
+  "heliosfera":["„h”, bo to wyraz obcego pochodzenia z cząstką helio-"],
+  "heliograf":["„h”, bo to wyraz obcego pochodzenia z cząstką helio-"],
+  "helioterapia":["„h”, bo to wyraz obcego pochodzenia z cząstką helio-"],
+  "heliofizyka":["„h”, bo to wyraz obcego pochodzenia z cząstką helio-"],
+  "zhardzieć":["„h” po literze „z”: zhardzieć to przedrostek z- i wyraz zaczynający się na „h”."],
+  "zhardział":["„h” po literze „z”: zhardział to przedrostek z- i wyraz zaczynający się na „h”."],
+  "zhardziała":["„h” po literze „z”: zhardziała to przedrostek z- i wyraz zaczynający się na „h”."],
+  "zhardziało":["„h” po literze „z”: zhardziało to przedrostek z- i wyraz zaczynający się na „h”."],
+  "zhardzieli":["„h” po literze „z”: zhardzieli to przedrostek z- i wyraz zaczynający się na „h”."],
+  "zhardziały":["„h” po literze „z”: zhardziały to przedrostek z- i wyraz zaczynający się na „h”."],
+  "zhardzieje":["„h” po literze „z”: zhardzieje to przedrostek z- i wyraz zaczynający się na „h”."],
+  "zhardzieją":["„h” po literze „z”: zhardzieją to przedrostek z- i wyraz zaczynający się na „h”."],
+  "zhardzenie":["„h” po literze „z”: zhardzenie to przedrostek z- i wyraz zaczynający się na „h”."],
+  "zharmonizować":["„h” po literze „z”: zharmonizować to przedrostek z- i wyraz zaczynający się na „h”."],
+  "zharmonizował":["„h” po literze „z”: zharmonizował to przedrostek z- i wyraz zaczynający się na „h”."],
+  "zharmonizowała":["„h” po literze „z”: zharmonizowała to przedrostek z- i wyraz zaczynający się na „h”."],
+  "zharmonizowało":["„h” po literze „z”: zharmonizowało to przedrostek z- i wyraz zaczynający się na „h”."],
+  "zharmonizowali":["„h” po literze „z”: zharmonizowali to przedrostek z- i wyraz zaczynający się na „h”."],
+  "zharmonizowany":["„h” po literze „z”: zharmonizowany to przedrostek z- i wyraz zaczynający się na „h”."],
+  "zharmonizowana":["„h” po literze „z”: zharmonizowana to przedrostek z- i wyraz zaczynający się na „h”."],
+  "zharmonizowane":["„h” po literze „z”: zharmonizowane to przedrostek z- i wyraz zaczynający się na „h”."],
+  "zharmonizowanie":["„h” po literze „z”: zharmonizowanie to przedrostek z- i wyraz zaczynający się na „h”."],
+  "zharmonizuje":["„h” po literze „z”: zharmonizuje to przedrostek z- i wyraz zaczynający się na „h”."],
+  "zharmonizują":["„h” po literze „z”: zharmonizują to przedrostek z- i wyraz zaczynający się na „h”."],
+  "zhańbić":["„h” po literze „z”: zhańbić to przedrostek z- i wyraz zaczynający się na „h”."],
+  "zhańbił":["„h” po literze „z”: zhańbił to przedrostek z- i wyraz zaczynający się na „h”."],
+  "zhańbiła":["„h” po literze „z”: zhańbiła to przedrostek z- i wyraz zaczynający się na „h”."],
+  "zhańbiony":["„h” po literze „z”: zhańbiony to przedrostek z- i wyraz zaczynający się na „h”."],
+  "zhańbiona":["„h” po literze „z”: zhańbiona to przedrostek z- i wyraz zaczynający się na „h”."],
+  "zhańbienie":["„h” po literze „z”: zhańbienie to przedrostek z- i wyraz zaczynający się na „h”."],
+  "zhumanizować":["„h” po literze „z”: zhumanizować to przedrostek z- i wyraz zaczynający się na „h”."],
+  "zhumanizowany":["„h” po literze „z”: zhumanizowany to przedrostek z- i wyraz zaczynający się na „h”."],
+  "zhierarchizować":["„h” po literze „z”: przedrostek z- i wyraz „hierarchia”.", "„ch” jak w wyrazie „hierarchia” – trzeba je zapamiętać."],
+  "zhierarchizowany":["„h” po literze „z”: przedrostek z- i wyraz „hierarchia”.", "„ch” jak w wyrazie „hierarchia” – trzeba je zapamiętać."],
+  "chleb":["To słowo z „ch” niewymiennym – trzeba je zapamiętać."],
+  "chmura":["To słowo z „ch” niewymiennym – trzeba je zapamiętać."],
+  "choinka":["To słowo z „ch” niewymiennym – trzeba je zapamiętać."],
+  "chory":["To słowo z „ch” niewymiennym – trzeba je zapamiętać."],
+  "chłopiec":["To słowo z „ch” niewymiennym – trzeba je zapamiętać."],
+  "chusteczka":["To słowo z „ch” niewymiennym – trzeba je zapamiętać."],
+  "chata":["To słowo z „ch” niewymiennym – trzeba je zapamiętać."],
+  "chomik":["To słowo z „ch” niewymiennym – trzeba je zapamiętać."],
+  "kuchnia":["To słowo z „ch” niewymiennym – trzeba je zapamiętać."],
+  "marchewka":["To słowo z „ch” niewymiennym – trzeba je zapamiętać."],
+  "chaber":["To słowo z „ch” niewymiennym – trzeba je zapamiętać."],
+  "chłód":["To słowo z „ch” niewymiennym – trzeba je zapamiętać."],
+  "chłopak":["To słowo z „ch” niewymiennym – trzeba je zapamiętać."],
+  "chmara":["To słowo z „ch” niewymiennym – trzeba je zapamiętać."],
+  "chrabąszcz":["To słowo z „ch” niewymiennym – trzeba je zapamiętać."],
+  "chrapać":["To słowo z „ch” niewymiennym – trzeba je zapamiętać."],
+  "chronić":["To słowo z „ch” niewymiennym – trzeba je zapamiętać."],
+  "chrupać":["To słowo z „ch” niewymiennym – trzeba je zapamiętać."],
+  "chrzan":["To słowo z „ch” niewymiennym – trzeba je zapamiętać."],
+  "chrzest":["To słowo z „ch” niewymiennym – trzeba je zapamiętać."],
+  "chrząszcz":["To słowo z „ch” niewymiennym – trzeba je zapamiętać."],
+  "chudy":["To słowo z „ch” niewymiennym – trzeba je zapamiętać."],
+  "chusta":["To słowo z „ch” niewymiennym – trzeba je zapamiętać."],
+  "chwila":["To słowo z „ch” niewymiennym – trzeba je zapamiętać."],
+  "chwytać":["To słowo z „ch” niewymiennym – trzeba je zapamiętać."],
+  "chyba":["To słowo z „ch” niewymiennym – trzeba je zapamiętać."],
+  "pochwała":["To słowo z „ch” niewymiennym – trzeba je zapamiętać."],
+  "szlachetny":["To słowo z „ch” niewymiennym – trzeba je zapamiętać."],
+  "wicher":["To słowo z „ch” niewymiennym – trzeba je zapamiętać."],
+  "lichy":["To słowo z „ch” niewymiennym – trzeba je zapamiętać."],
+  "pchać":["To słowo z „ch” niewymiennym – trzeba je zapamiętać."],
+  "hak":["To słowo z „h” niewymiennym – trzeba je zapamiętać."],
+  "hamak":["To słowo z „h” niewymiennym – trzeba je zapamiętać."],
+  "hamulec":["To słowo z „h” niewymiennym – trzeba je zapamiętać."],
+  "hałas":["To słowo z „h” niewymiennym – trzeba je zapamiętać."],
+  "herbata":["To słowo z „h” niewymiennym – trzeba je zapamiętać."],
+  "harcerz":["To słowo z „h” niewymiennym – trzeba je zapamiętać."],
+  "historia":["To słowo z „h” niewymiennym – trzeba je zapamiętać."],
+  "hokej":["To słowo z „h” niewymiennym – trzeba je zapamiętać."],
+  "hotel":["To słowo z „h” niewymiennym – trzeba je zapamiętać."],
+  "huśtawka":["To słowo z „h” niewymiennym – trzeba je zapamiętać."],
+  "bohater":["To słowo z „h” niewymiennym – trzeba je zapamiętać."],
+  "wehikuł":["To słowo z „h” niewymiennym – trzeba je zapamiętać."],
+  "hala":["To słowo z „h” niewymiennym – trzeba je zapamiętać."],
+  "halny":["To słowo z „h” niewymiennym – trzeba je zapamiętać."],
+  "hałda":["To słowo z „h” niewymiennym – trzeba je zapamiętać."],
+  "handel":["To słowo z „h” niewymiennym – trzeba je zapamiętać."],
+  "hangar":["To słowo z „h” niewymiennym – trzeba je zapamiętać."],
+  "harmonia":["To słowo z „h” niewymiennym – trzeba je zapamiętać."],
+  "harfa":["To słowo z „h” niewymiennym – trzeba je zapamiętać."],
+  "hazard":["To słowo z „h” niewymiennym – trzeba je zapamiętać."],
+  "hejnał":["To słowo z „h” niewymiennym – trzeba je zapamiętać."],
+  "helikopter":["To słowo z „h” niewymiennym – trzeba je zapamiętać."],
+  "herb":["To słowo z „h” niewymiennym – trzeba je zapamiętać."],
+  "hełm":["To słowo z „h” niewymiennym – trzeba je zapamiętać."],
+  "higiena":["To słowo z „h” niewymiennym – trzeba je zapamiętać."],
+  "hiena":["To słowo z „h” niewymiennym – trzeba je zapamiętać."],
+  "hymn":["To słowo z „h” niewymiennym – trzeba je zapamiętać."],
+  "horyzont":["To słowo z „h” niewymiennym – trzeba je zapamiętać."],
+  "hulajnoga":["To słowo z „h” niewymiennym – trzeba je zapamiętać."],
+  "humor":["To słowo z „h” niewymiennym – trzeba je zapamiętać."]
+};
+function drawCH(){
+  return shuffle(Object.keys(CH_WHY)).slice(0, count).map(word => {
+    const parts = word.split(/(ch|h)/);
+    const texts = parts.filter((_, i) => i % 2 === 0), letters = parts.filter((_, i) => i % 2 === 1);
+    return [letters.join("|"), letters.map(() => ["ch", "h"]), [texts, word === "hełm" ? "nakrycie głowy" : ""]];
+  });
+}
+// potyczka „duże” i „małe” litery: [podpowiedź, zasada dużej litery, zasada małej, hasła]; [x] = litera do wyboru
+const CAPS = [
+  ["początek zdania", "Pierwszy wyraz w zdaniu piszemy wielką literą.", "W środku zdania wyraz pospolity (np. słońce jako światło, ziemia jako gleba) piszemy małą literą.",
+   "[D]zisiaj świeci [s]łońce.;[C]zy idziesz na spacer?;[A]le piękna pogoda!;[R]ano zjadłem śniadanie.;[K]ot śpi na kanapie.;[K]tóra jest godzina?;[U]waga na schody!;[W]czoraj padał deszcz.;[L]ubię czytać książki.;[G]dzie leży mój plecak?;[Ś]wietny pomysł!;[M]ama piecze szarlotkę.;[P]ies merda ogonem.;[K]iedy jedziemy nad morze?;[B]rawo za odwagę!;[W]oda w jeziorze jest ciepła.;[P]ociąg odjeżdża za minutę.;[C]zy masz wolny czas?;[O]jej, zapomniałem kluczy!;[Z]egar wybił południe.;[N]a niebie płyną chmury.;[J]ak nazywa się ta ulica?;[C]icho, dziecko śpi!;[B]abcia podlewa kwiaty.;[W] klasie panuje cisza.;[C]o robisz po lekcjach?;[H]urra, mamy wakacje!;[R]ower stoi w garażu.;[D]zieci rysują kredkami.;[D]obranoc wszystkim!;Siedzę na [z]iemi."],
+  ["zwrot w liście do kogoś", "W listach i życzeniach zwroty do adresata piszemy wielką literą z grzeczności.", "",
+   "[T]y;[C]iebie;[T]obie;[T]obą;[T]wój;[T]woja;[T]woje;[T]wojego;[T]wojej;[T]woim;[W]y;[W]as;[W]am;[W]ami;[W]asz;[W]asza;[W]asze;[W]aszego;[W]aszej;[W]aszym;[P]an;[P]ani;[P]aństwo;[P]ana;[P]anią;[P]aństwa;[B]abciu;[M]amo;[T]ato;[P]rzyjacielu"],
+  ["osoba lub postać", "Imiona, nazwiska, pseudonimy i przydomki piszemy wielką literą.", "",
+   "[A]nna [N]owak;[J]an [K]owalski;[A]dam [M]ickiewicz;[J]uliusz [S]łowacki;[M]aria [K]onopnicka;[H]enryk [S]ienkiewicz;[J]ulian [T]uwim;[J]an [B]rzechwa;[M]aria [S]kłodowska-[C]urie;[F]ryderyk [C]hopin;[M]ikołaj [K]opernik;[B]olesław [C]hrobry;[K]azimierz [W]ielki;[M]ieszko I;[W]ładysław [J]agiełło;[J]an III [S]obieski;[T]adeusz [K]ościuszko;[J]ózef [P]iłsudski;[R]obert [L]ewandowski;[I]ga [Ś]wiątek;[K]ubuś [P]uchatek;[K]oziołek [M]atołek;[P]an [K]leks;[P]ippi [P]ończoszanka;[H]arry [P]otter;[B]olesław [P]rus;[J]anosik;[Z]awisza [C]zarny;[S]tańczyk;[K]ról [M]aciuś [P]ierwszy"],
+  ["imię zwierzęcia lub zabawki", "Imiona zwierząt i zabawek to nazwy własne – piszemy je wielką literą.", "",
+   "[B]urek;[M]ruczek;[R]eksio;[A]zor;[S]aba;[F]ilemon;[B]onifacy;[G]arfield;[S]cooby-[D]oo;[P]uszek;[Ł]atek;[K]ropka;[C]zarek;[S]onia;[M]aks;[L]ola;[B]ella;[T]ofik;[R]oki;[K]ajtek;[P]luto;[G]oofy;[D]umbo;[B]ambi;[M]iś [U]szatek;[M]iś [P]addington"],
+  ["słynne drzewo", "Imię własne drzewa piszemy wielką literą.", "Słowo „dąb” to nazwa pospolita – piszemy ją małą literą.",
+   "[d]ąb [B]artek;[d]ąb [C]hrobry;[d]ąb [M]ieszko;[d]ąb [B]olesław"],
+  ["mieszkaniec kraju, regionu lub planety", "Nazwy mieszkańców państw, kontynentów, regionów i planet piszemy wielką literą.", "",
+   "[P]olak;[P]olka;[N]iemiec;[N]iemka;[F]rancuz;[F]rancuzka;[W]łoch;[W]łoszka;[H]iszpan;[H]iszpanka;[A]nglik;[A]ngielka;[C]zech;[C]zeszka;[S]łowak;[S]łowaczka;[U]krainiec;[U]krainka;[A]merykanin;[J]aponka;[E]uropejczyk;[A]zjata;[A]frykanin;[A]ustralijczyk;[Ś]lązak;[Ś]lązaczka;[K]aszub;[G]óral;[W]ielkopolanin;[M]arsjanin"],
+  ["mieszkaniec miasta", "Od 2026 roku nazwy mieszkańców miast i wsi piszemy wielką literą.", "",
+   "[K]atowiczanin;[K]atowiczanka;[K]rakowianin;[K]rakowianka;[W]arszawianin;[W]arszawianka;[W]rocławianin;[W]rocławianka;[P]oznaniak;[P]oznanianka;[G]dańszczanin;[G]dańszczanka;[Ł]odzianin;[Ł]odzianka;[S]zczecinianin;[S]zczecinianka;[L]ublinianin;[L]ublinianka;[B]ydgoszczanin;[B]ydgoszczanka;[B]iałostoczanin;[B]iałostoczanka;[R]zeszowianin;[R]zeszowianka;[O]polanin;[O]polanka;[T]orunianin;[T]orunianka;[G]liwiczanin;[S]osnowiczanin"],
+  ["nazwa geograficzna", "Nazwy państw, miast, dzielnic, kontynentów i krain piszemy wielką literą.", "",
+   "[P]olska;[N]iemcy;[C]zechy;[S]łowacja;[F]rancja;[W]łochy;[H]iszpania;[J]aponia;[K]atowice;[K]raków;[W]arszawa;[W]rocław;[P]oznań;[G]dańsk;[G]liwice;[S]osnowiec;[C]horzów;[Z]akopane;[C]hochołów;[B]iałka [T]atrzańska;[L]igota;[N]ikiszowiec;[M]okotów;[K]azimierz;[E]uropa;[A]zja;[A]fryka;[A]meryka [P]ołudniowa;[Ś]ląsk;[M]azury"],
+  ["rzeka, jezioro, morze, góry lub wyspa", "Własne nazwy rzek, jezior, mórz, gór i wysp piszemy wielką literą.", "Słowa rzeka, jezioro, góra i wyspa przed nazwą piszemy małą literą.",
+   "[r]zeka [W]isła;[r]zeka [O]dra;[r]zeka [W]arta;[r]zeka [B]ug;[r]zeka [S]an;[r]zeka [N]arew;[r]zeka [R]awa;[j]ezioro [Ś]niardwy;[j]ezioro [M]amry;[j]ezioro [H]ańcza;[j]ezioro [M]orskie [O]ko;[j]ezioro [G]opło;[M]orze [B]ałtyckie;[M]orze [Ś]ródziemne;[M]orze [C]zarne;[M]orze [P]ółnocne;[O]cean [A]tlantycki;[O]cean [S]pokojny;[O]cean [I]ndyjski;[O]cean [A]rktyczny;[T]atry;[B]eskidy;[S]udety;[B]ieszczady;[g]óra [R]ysy;[g]óra [G]iewont;[g]óra [Ś]nieżka;[g]óra [B]abia [G]óra;[w]yspa [W]olin;[w]yspa [U]znam"],
+  ["ulica", "Nazwę ulicy piszemy wielką literą.", "Słowo „ulica” piszemy małą literą.",
+   "[u]lica [M]ariacka;[u]lica 3 [M]aja;[u]lica [M]ickiewicza;[u]lica [K]ościuszki;[u]lica [C]horzowska;[u]lica [D]ługa;[u]lica [F]loriańska;[u]lica [P]iotrkowska;[u]lica [M]arszałkowska;[u]lica [K]rucza"],
+  ["aleja, plac lub park", "Od 2026 roku w nazwach alei, placów i parków wszystkie wyrazy piszemy wielką literą.", "",
+   "[A]leja [K]orfantego;[A]leja [R]oździeńskiego;[A]leja [N]iepodległości;[A]leja [P]okoju;[A]leja [R]óż;[P]lac [S]ejmu [Ś]ląskiego;[P]lac [W]olności;[P]lac [M]iarki;[P]lac [G]runwaldzki;[P]lac [Z]amkowy;[P]lac [D]efilad;[P]lac [S]olny;[P]ark [Ś]ląski;[P]ark [K]ościuszki;[P]ark [Z]adole;[P]ark [Ł]azienkowski;[P]ark [J]ordana;[P]ark [S]zczytnicki;[P]ark [O]liwski"],
+  ["w astronomii: planeta, gwiazda lub gwiazdozbiór", "Nazwy planet, gwiazd i gwiazdozbiorów piszemy wielką literą.", "",
+   "[M]erkury;[W]enus;[Z]iemia;[M]ars;[J]owisz;[S]aturn;[U]ran;[N]eptun;[S]łońce;[K]siężyc;[S]yriusz;[W]ega;[A]rktur;[K]apella;[R]igel;[B]etelgeza;[A]ldebaran;[A]ntares;[S]pika;[P]olluks;[G]wiazda [P]olarna;[A]lfa [C]entauri;[W]ielka [N]iedźwiedzica;[M]ała [N]iedźwiedzica;[O]rion;[K]asjopeja;[W]ielki [P]ies;[L]utnia;[Ł]abędź;[S]korpion"],
+  ["święto", "W nazwach świąt i dni świątecznych wyrazy piszemy wielką literą.", "",
+   "[B]oże [N]arodzenie;[W]igilia;[W]ielkanoc;[W]ielki [P]iątek;[W]ielka [S]obota;[P]oniedziałek [W]ielkanocny;[W]szystkich [Ś]więtych;[Z]aduszki;[D]zień [B]abci;[D]zień [D]ziadka;[D]zień [K]obiet;[D]zień [M]atki;[D]zień [O]jca;[D]zień [D]ziecka;[D]zień [N]auczyciela;[D]zień [C]hłopaka;[N]owy [R]ok;[T]rzech [K]róli;[B]oże [C]iało;[Ś]więto [K]onstytucji 3 [M]aja;[N]arodowe [Ś]więto [N]iepodległości;[Ś]więto [P]racy;[Ś]więto [W]ojska [P]olskiego;[P]opielec;[N]iedziela [P]almowa;[Z]ielone [Ś]wiątki"],
+  ["zabawa lub zwyczaj", "", "Nazwy zwyczajów i zabaw (andrzejki, mikołajki, walentynki) piszemy małą literą.",
+   "[a]ndrzejki;[m]ikołajki;[w]alentynki"],
+  ["tytuł", "W tytule wielką literą piszemy pierwszy wyraz i nazwy własne (w tytułach filmów i gier bywa ich więcej).", "Dalsze wyrazy w tytule, które nie są nazwami własnymi, piszemy małą literą.",
+   "[A]kademia [p]ana [K]leksa;[K]ról [L]ew;[L]okomotywa;[W] [p]ustyni i w [p]uszczy;[D]zieci z [B]ullerbyn;[K]arolcia;[K]ajtkowe [p]rzygody;[O] [p]sie, który jeździł koleją;[P]lastusiowy [p]amiętnik;[B]rzydkie [k]aczątko;[C]zerwony [K]apturek;[K]opciuszek;[K]rólewna [Ś]nieżka;[C]alineczka;[O]kulary;[S]łoń [T]rąbalski;[P]tasie [r]adio;[K]aczka [D]ziwaczka;[T]oy [S]tory;[S]hrek;[K]raina [L]odu;[V]aiana;[C]oco;[A]uta;[G]dzie jest [N]emo;[R]atatuj;[M]inecraft;[M]onopoly;[D]obble"],
+  ["nazwa szkoły, urzędu, firmy lub klubu", "Nazwy szkół, urzędów, firm i klubów piszemy wielką literą.", "Skrót „nr” piszemy małą literą.",
+   "[S]zkoła [P]odstawowa [n]r 1;[S]zkoła [P]odstawowa [n]r 15;I [L]iceum [O]gólnokształcące;[U]niwersytet [Ś]ląski;[P]olitechnika [Ś]ląska;[B]iblioteka [Ś]ląska;[B]iblioteka [N]arodowa;[N]arodowy [B]ank [P]olski;[U]rząd [M]iasta [K]atowice;[U]rząd [M]arszałkowski;[M]inisterstwo [E]dukacji [N]arodowej;[Z]akład [U]bezpieczeń [S]połecznych;[P]oczta [P]olska;[P]olskie [K]oleje [P]aństwowe;[T]elewizja [P]olska;[P]olskie [R]adio;[T]eatr [Ś]ląski;[F]ilharmonia [Ś]ląska;[M]uzeum [Ś]ląskie;[M]uzeum [N]arodowe;GKS [K]atowice;[R]uch [C]horzów;[G]órnik [Z]abrze;[L]egia [W]arszawa;[L]ech [P]oznań;[W]isła [K]raków;[O]rlen;[T]auron;[A]llegro;[I]n[P]ost"],
+  ["marka lub produkt", "Nazwy marek i produktów marek piszemy wielką literą.", "",
+   "[S]amsung;[L]ego;[V]olkswagen;[A]pple;[S]ony;[P]hilips;[B]osch;[S]iemens;[T]oyota;[S]koda;[F]ord;[F]iat;[O]pel;[R]enault;[N]ike;[A]didas;[P]uma;[R]eebok;[P]lay[S]tation;[X]box;[N]intendo;[W]edel;[W]awel;[M]ilka;[N]utella;[C]oca-[C]ola;[T]ymbark;[K]ubuś;[B]ic;[F]aber-[C]astell"],
+  ["dzień tygodnia lub miesiąc", "", "Dni tygodnia i miesiące piszemy małą literą.",
+   "[p]oniedziałek;[w]torek;[ś]roda;[c]zwartek;[p]iątek;[s]obota;[n]iedziela;[s]tyczeń;[l]uty;[m]arzec;[k]wiecień;[m]aj;[c]zerwiec;[l]ipiec;[s]ierpień;[w]rzesień;[p]aździernik;[l]istopad;[g]rudzień;w [p]oniedziałek;we [w]torek;w [ś]rodę;w [c]zwartek;w [p]iątek;w [s]obotę;w [n]iedzielę;w [s]tyczniu;w [m]aju;w [l]ipcu;w [g]rudniu"],
+  ["pora roku", "", "Nazwy pór roku piszemy małą literą.",
+   "[w]iosna;[l]ato;[j]esień;[z]ima;[w]iosny;[w]iosnę;[w]iosną;[l]ata;[l]atu;[l]atem;[j]esieni;[j]esienią;[z]imy;[z]imie;[z]imą;wczesna [w]iosna;późna [w]iosna;słoneczne [l]ato;upalne [l]ato;złota [j]esień;deszczowa [j]esień;mroźna [z]ima;śnieżna [z]ima;na [w]iosnę;przed [z]imą;po [l]ecie;od [j]esieni;[w]iosenny poranek;[l]etni wieczór;[z]imowy spacer"],
+  ["jaki?", "", "Przymiotniki odpowiadające na pytanie „jaki?” piszemy małą literą.",
+   "[p]olski;[ś]ląski;[k]atowicki;[a]ngielski;[ś]wiąteczny;[k]rakowski;[w]arszawski;[w]rocławski;[p]oznański;[g]dański;[n]iemiecki;[f]rancuski;[w]łoski;[h]iszpański;[c]zeski;[s]łowacki;[e]uropejski;[g]órski;[m]orski;[l]eśny;[s]zkolny;[d]omowy;[z]imowy;[l]etni;[w]iosenny;[j]esienny;[p]oranny;[w]ieczorny;[k]rólewski;[m]iejski"],
+  ["przedmiot szkolny", "", "Nazwy przedmiotów szkolnych piszemy małą literą.",
+   "[m]atematyka;[p]rzyroda;[j]ęzyk [p]olski;[p]lastyka;[m]uzyka;[t]echnika;[i]nformatyka;[w]ychowanie [f]izyczne;[j]ęzyk [a]ngielski;[j]ęzyk [n]iemiecki;[j]ęzyk [f]rancuski;[j]ęzyk [h]iszpański;[j]ęzyk [w]łoski;[j]ęzyk [r]osyjski;[h]istoria;[g]eografia;[b]iologia;[c]hemia;[f]izyka;[w]iedza o [s]połeczeństwie;[e]dukacja [w]czesnoszkolna;[e]dukacja [p]olonistyczna;[e]dukacja [m]atematyczna;[e]dukacja [p]rzyrodnicza;[e]dukacja [p]lastyczna;[e]dukacja [m]uzyczna;[e]dukacja [t]echniczna;[e]dukacja [i]nformatyczna;[e]dukacja dla [b]ezpieczeństwa;[e]tyka"]
+];
+const CAPS_ITEMS = CAPS.flatMap(([hint, up, low, items]) => items.split(";").map(item => {
+  const parts = item.split(/\[(.)\]/);
+  const texts = parts.filter((_, i) => i % 2 === 0), letters = parts.filter((_, i) => i % 2 === 1);
+  const why = letters.map(c => c === c.toLocaleUpperCase("pl-PL") ? up : low);
+  return {hint, texts, letters, why, word: item.replace(/[\[\]]/g, "")};
+}));
+function drawCaps(){
+  return shuffle(CAPS_ITEMS.slice()).slice(0, count).map(({hint, texts, letters}) => [letters.join("|"),
+    letters.map(c => [c.toLocaleUpperCase("pl-PL"), c.toLocaleLowerCase("pl-PL")]), [texts, hint]]);
+}
+const duelWhy = (word, source = op) => source === "caps" ? CAPS_ITEMS.find(item => item.word === word).why
+  : ({duel:DUEL_WHY, ou:OU_WHY, chh:CH_WHY}[source])[word];
+// potyczki bez ograniczeń: 10 zadań ze wszystkich potyczek, z każdej co najmniej 2
+function drawMix(){
+  const quota = shuffle([3, 3, 2, 2]);
+  return shuffle([["duel", drawDuel], ["ou", drawOU], ["chh", drawCH], ["caps", drawCaps]].flatMap(([source, draw], i) =>
+    draw().slice(0, quota[i]).map(([letters, pairs, [texts, hint]]) => [letters, pairs, [texts, hint, source]])));
+}
+function drawDuel(){
+  return shuffle(DUEL_WORDS.slice()).slice(0, count).map(word => {
+    const parts = word.replace("_", " ").split(/(rz|ż)/);
+    const texts = parts.filter((_, i) => i % 2 === 0), letters = parts.filter((_, i) => i % 2 === 1);
+    return [letters.join("|"), letters.map(() => ["rz", "ż"]), [texts, DUEL_HINTS[word] || ""]];
+  });
+}
 const MARKS = ["①","②","③","④"];
 function spellItem(i, pairs, [texts, hint]){
   const many = pairs.length > 1;
@@ -963,15 +2143,17 @@ function gramItem(i, words){
   const body = `<div class="choices multi" data-for="a${i}">${PARTS.slice(0, partsCount()).map(part => `<div class="part" role="group" aria-label="${part.name}, zdanie ${i + 1}"><span>Wskaż wszystkie ${part.name}${max === 3 ? " w zdaniu" : ""}:</span><div class="sentence">${buttons}</div></div>`).join("")}</div>`;
   return `<li>${body}<input type="hidden" id="a${i}"><span class="mark" id="m${i}"></span></li>`;
 }
-const hasChoices = () => isPicture() || op === "spell" || op === "gram";
+const hasChoices = () => isPicture() || op === "spell" || isDuel() || op === "gram";
 
 function newRound(){
-  tasks = {add:drawAdd, sub:drawSub, mult:draw, div:drawDiv, clock:drawClock, money:drawMoney, colors:drawColors, fruit:drawColors, veg:drawColors, animal:drawColors, number:drawColors, spell:drawSpell, gram:drawGram}[op](max);
+  tasks = {add:drawAdd, sub:drawSub, mult:draw, div:drawDiv, clock:drawClock, money:drawMoney, sudoku:drawSquares, colors:drawColors, fruit:drawColors, veg:drawColors, animal:drawColors, number:drawColors, spell:drawSpell, gram:drawGram, duel:drawDuel, ou:drawOU, chh:drawCH, caps:drawCaps, mix:drawMix}[op](max);
   const level = {3:"Łatwy",6:"Średni",10:"Trudny",100:"Kompletny"}[max];
-  $("hello").textContent = `Powodzenia, ${player}! Poziom: ${level}.`;
-  $("list").className = op === "clock" ? "clocks" : op === "money" ? "coins" : isPicture() ? "cards" : op === "spell" ? "words" : op === "gram" ? "sentences" : "";
+  $("hello").textContent = `Powodzenia, ${player}!` + (level ? ` Poziom: ${level}.` : "");
+  $("list").className = op === "sudoku" ? "squares" : op === "clock" ? "clocks" : op === "money" ? "coins" : isPicture() ? "cards" : op === "spell" || isDuel() ? "words" : op === "gram" ? "sentences" : "";
   $("list").innerHTML = tasks.map(([a,b,min],i) =>
-    op === "spell"
+    op === "sudoku"
+      ? squareItem(i, tasks[i])
+      : op === "spell" || isDuel()
       ? spellItem(i, b, min)
       : op === "gram"
       ? gramItem(i, b)
@@ -986,23 +2168,29 @@ function newRound(){
   $("check").disabled = false;
   $("boardGame").replaceChildren();
   $("after").hidden = true;
-  $("a0").focus();
+  ($("a0") || $("list").querySelector("input")).focus();
 }
 
-const TITLES = {home:"Edukacja", ops:"Edukacja", zegar:"Edukacja", money:"Edukacja", eng:"Edukacja", colors:"Edukacja", pol:"Edukacja", spelling:"Edukacja", profile:"Edukacja", grammar:"Edukacja", fruits:"Edukacja", vegetables:"Edukacja", animals:"Edukacja", numbers:"Edukacja", start:"", ready:"", game:""};
+const TITLES = {home:"Edukacja", ops:"Edukacja", zegar:"Edukacja", money:"Edukacja", duel:"Edukacja", sudoku:"Edukacja", eng:"Edukacja", colors:"Edukacja", pol:"Edukacja", spelling:"Edukacja", profile:"Edukacja", grammar:"Edukacja", fruits:"Edukacja", vegetables:"Edukacja", animals:"Edukacja", numbers:"Edukacja", start:"", ready:"", game:""};
 const OPS = {
   mult:{title:"Tabliczka mnożenia", levels:["×3, do wartości 30","×6, do wartości 60","×10, do wartości 100","wszystkie poziomy, ×10, do wartości 100"]},
   add:{title:"Dodawanie", levels:["wynik do 20","wynik do 40","wynik do 100","wszystkie poziomy, wynik do 100"]},
   sub:{title:"Odejmowanie", levels:["liczby do 10","liczby do 20","liczby do 100","wszystkie poziomy, liczby do 100"]},
   clock:{title:"Zegar", levels:[]},
   money:{title:"Pieniądze", levels:[]},
+  sudoku:{title:"Magiczne kwadraty - SUDOKU", levels:[]},
   colors:{title:"Kolory - Colors", levels:[]},
   fruit:{title:"Owoce - Fruits", levels:[]},
   veg:{title:"Warzywa - Vegetables", levels:[]},
   animal:{title:"Zwierzęta - Animals", levels:[]},
   number:{title:"Liczby - Numbers", levels:[]},
-  spell:{title:"Ortografia", levels:[]},
+  spell:{title:"Dyktando", levels:[]},
   gram:{title:"Gramatyka", levels:[]},
+  duel:{title:"Potyczka „rz” i „ż”", levels:[]},
+  ou:{title:"Potyczka „ó” i „u”", levels:[]},
+  chh:{title:"Potyczka „ch” i „h”", levels:[]},
+  caps:{title:"Potyczka „duże” i „małe” litery", levels:[]},
+  mix:{title:"Potyczki bez ograniczeń", levels:[]},
   div:{title:"Dzielenie", levels:["przez 1–3, liczby do 30","przez 1–6, liczby do 60","przez 1–10, liczby do 100","wszystkie poziomy, liczby do 100"]}
 };
 function choose(name){
@@ -1065,11 +2253,44 @@ for (const section of ["fruit", "veg", "animal", "number"])
     Object.entries(FOOD[section][max]).map(([english, [polish, , n]]) => `<tr><td>${n ? n + " – " : ""}${polish}</td><td lang="en">${english}</td></tr>`).join("") +
     "</table>").join("");
 // okna z informacjami; kliknięcie w tło obok okna też je zamyka
-for (const [open, close, id] of [["openInfo","closeInfo","info"], ["openClockInfo","closeClockInfo","clockInfo"], ["openColorList","closeColorList","colorList"], ["open-fruit-list","close-fruit-list","fruit-list"], ["open-veg-list","close-veg-list","veg-list"], ["open-animal-list","close-animal-list","animal-list"], ["open-number-list","close-number-list","number-list"]]) {
+for (const [open, close, id] of [["openInfo","closeInfo","info"], ["openClockInfo","closeClockInfo","clockInfo"], ["openSudokuInfo","closeSudokuInfo","sudokuInfo"], ["openRules","closeRules","rules"], ["openOURules","closeOURules","ouRules"], ["openCHRules","closeCHRules","chRules"], ["openCapsRules","closeCapsRules","capsRules"], ["openMixRules","closeMixRules","mixRules"], ["openColorList","closeColorList","colorList"], ["open-fruit-list","close-fruit-list","fruit-list"], ["open-veg-list","close-veg-list","veg-list"], ["open-animal-list","close-animal-list","animal-list"], ["open-number-list","close-number-list","number-list"]]) {
   $(open).onclick = () => { $(id).showModal(); $(id).scrollTop = 0; };
   $(close).onclick = () => $(id).close();
   $(id).addEventListener("click", e => { if (e.target === $(id)) $(id).close(); });
 }
+$("openDuel").onclick = () => show("duel");
+$("duelBack").onclick = () => show("pol");
+$("startOU").onclick = () => {
+  op = "ou"; max = 1; count = 10;
+  show("ready");
+  showBoard("boardReady");
+  $("go").focus();
+};
+$("startCH").onclick = () => {
+  op = "chh"; max = 1; count = 10;
+  show("ready");
+  showBoard("boardReady");
+  $("go").focus();
+};
+$("startCaps").onclick = () => {
+  op = "caps"; max = 1; count = 10;
+  show("ready");
+  showBoard("boardReady");
+  $("go").focus();
+};
+$("startMix").onclick = () => {
+  op = "mix"; max = 1; count = 10;
+  show("ready");
+  showBoard("boardReady");
+  $("go").focus();
+};
+// bez poziomów i odznak: 10 słów, max = 1 oznacza jedyny wariant
+$("startDuel").onclick = () => {
+  op = "duel"; max = 1; count = 10;
+  show("ready");
+  showBoard("boardReady");
+  $("go").focus();
+};
 $("grammarBack").onclick = () => show("pol");
 $("spellingBack").onclick = () => show("pol");
 $("polBack").onclick = () => show("home");
@@ -1167,6 +2388,19 @@ $("moneyLevels").onclick = e => {
   $("go").focus();
 };
 $("moneyBack").onclick = () => show("ops");
+$("openSudoku").onclick = () => show("sudoku");
+$("sudokuLevels").onclick = e => {
+  if (e.target.tagName !== "BUTTON") return;
+  op = "sudoku"; max = {"Łatwy":3, "Średni":6, "Trudny":10}[e.target.textContent]; count = 3;
+  show("ready");
+  showBoard("boardReady");
+  $("go").focus();
+};
+$("sudokuBack").onclick = () => show("ops");
+// w polach kwadratu zostaje tylko jedna cyfra od 1 do 9
+$("list").addEventListener("input", e => {
+  if (op === "sudoku") e.target.value = e.target.value.replace(/[^1-9]/g, "").slice(0, 1);
+});
 function chooseClock(level){
   op = "clock"; max = level;
   count = Number(document.querySelector('input[name="clockCount"]:checked').value);
@@ -1202,7 +2436,7 @@ const MEDALS = {
   10:{name:"złota", got:"złotą", color:"#f5c542", edge:"#a97c08"}
 };
 const SECTIONS = [
-  ["Matematyka", ["add","sub","mult","div","clock","money"]],
+  ["Matematyka", ["add","sub","mult","div","clock","money","sudoku"]],
   ["Język Polski", ["spell","gram"]],
   ["Język Angielski", ["colors","fruit","veg","animal","number"]]
 ];
@@ -1279,7 +2513,7 @@ function saveResult(entry){
 
 function showBoard(id, mine){
   const table = document.createElement("table");
-  table.createCaption().textContent = `Tablica wyników: ${OPS[op].title}, ${LEVELS[max]}, ${count} zadań`;
+  table.createCaption().textContent = `Tablica wyników: ${[OPS[op].title, LEVELS[max], count + " zadań"].filter(Boolean).join(", ")}`;
   const row = (cells, tag) => {
     const tr = table.insertRow();
     cells.forEach(text => {
@@ -1317,12 +2551,12 @@ $("go").onclick = () => {
   tick();
   ticking = setInterval(tick, 250);
 };
-const levelScreen = () => show({clock:"zegar", money:"money", colors:"colors", fruit:"fruits", veg:"vegetables", animal:"animals", number:"numbers", spell:"spelling", gram:"grammar"}[op] || "start");
+const levelScreen = () => show({clock:"zegar", money:"money", sudoku:"sudoku", colors:"colors", fruit:"fruits", veg:"vegetables", animal:"animals", number:"numbers", spell:"spelling", gram:"grammar", duel:"duel", ou:"duel", chh:"duel", caps:"duel", mix:"duel"}[op] || "start");
 $("cancel").onclick = levelScreen;
 
 $("tasks").addEventListener("submit", e => {
   e.preventDefault();
-  const fields = tasks.flatMap((t,i) => op === "clock" ? ["a" + i, "n" + i] : ["a" + i]);
+  const fields = tasks.flatMap((t,i) => op === "sudoku" ? t[1].map(k => `a${i}_${k}`) : op === "clock" ? ["a" + i, "n" + i] : ["a" + i]);
   const empty = fields.find(id => $(id).value.trim() === "");
   if (empty) {
     $("result").textContent = `${player}, rozwiąż najpierw wszystkie zadania.`;
@@ -1336,24 +2570,38 @@ $("tasks").addEventListener("submit", e => {
   $("clock").textContent = `Czas: ${time}`;
   let good = 0;
   tasks.forEach(([a,b,min],i) => {
+    if (op === "sudoku") { good += checkSquare(i, tasks[i]); return; }
     const input = $("a" + i), m = $("m" + i);
     if (hasChoices()) for (const button of input.previousElementSibling.querySelectorAll(".answer")) button.disabled = true;
     const ok = op === "gram" ? gramOk(a, input.value) : hasChoices() ? input.value === a : op === "clock" ? isTime(input.value.trim(), $("n" + i).value.trim(), a, b, min) : op === "money" ? amount(input.value) === inGrosze(a) : Number(input.value.trim()) === solve(a, b);
     if (ok) good++;
     input.readOnly = true;
     if (op === "clock") $("n" + i).readOnly = true;
-    m.textContent = ok ? "✓ dobrze" : op === "gram" ? `✗ ${gramSolution(a)}` : `✗ wynik: ${op === "spell" ? fillWord(min[0], a) : isPicture() ? a : op === "clock" ? clockText(a, b, min) + (a === 12 && b && !min ? " lub 24:00" : "") : op === "money" ? moneyText(inGrosze(a)) : solve(a, b)}`;
+    m.textContent = ok ? "✓ dobrze" : op === "gram" ? `✗ ${gramSolution(a)}` : `✗ wynik: ${op === "spell" || isDuel() ? fillWord(min[0], a) : isPicture() ? a : op === "clock" ? clockText(a, b, min) + (a === 12 && b && !min ? " lub 24:00" : "") : op === "money" ? moneyText(inGrosze(a)) : solve(a, b)}`;
     m.className = "mark " + (ok ? "ok" : "bad");
+    if (isDuel() && !ok) {
+      // wyjaśnienia tylko dla źle uzupełnionych luk
+      const given = input.value.split("|"), right = a.split("|");
+      const texts = duelWhy(fillWord(min[0], a), min[2]).filter((_, k) => given[k] !== right[k]);
+      for (const text of new Set(texts)) {
+        const note = document.createElement("small");
+        note.className = "why";
+        note.textContent = text;
+        m.append(note);
+      }
+    }
   });
-  const percent = (Math.round(good * 1000 / tasks.length) / 10).toLocaleString("pl-PL");
-  const head = good === tasks.length ? `Gratulacje, ${player}!` : `${player}, Twój wynik:`;
+  // w magicznym kwadracie oceniane są pola, w pozostałych działach zadania
+  const total = op === "sudoku" ? fields.length : tasks.length;
+  const percent = (Math.round(good * 1000 / total) / 10).toLocaleString("pl-PL");
+  const head = good === total ? `Gratulacje, ${player}!` : `${player}, Twój wynik:`;
   $("result").innerHTML = "<strong></strong><span></span>";
-  $("result").firstChild.textContent = `Ocena: ${grade(good, tasks.length)}`;
-  $("result").lastChild.textContent = `${head} Poprawne: ${good} z ${tasks.length} (${percent}%). Czas rozwiązywania: ${time}.`;
-  const entry = {name:player, grade:grade(good, tasks.length), percent:Math.round(good * 1000 / tasks.length) / 10, ms, errors:tasks.length - good};
+  $("result").firstChild.textContent = `Ocena: ${grade(good, total)}`;
+  $("result").lastChild.textContent = `${head} Poprawne: ${good} z ${total} (${percent}%). Czas rozwiązywania: ${time}.`;
+  const entry = {name:player, grade:grade(good, total), percent:Math.round(good * 1000 / total) / 10, ms, errors:total - good};
   saveResult(entry);
   addTime(player, ms);
-  if (good === tasks.length && MEDALS[max]) {
+  if (good === total && MEDALS[max]) {
     const fresh = award(player, `${op}-${max}`);
     const note = document.createElement("span");
     note.className = "won";
